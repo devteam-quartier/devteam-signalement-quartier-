@@ -1,0 +1,421 @@
+
+/* =================================
+   PAGE DE CONNEXION
+================================= */
+
+.login-page {
+    min-height: 100vh;
+    background: #f8fafc;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px 15px;
+    font-family: Arial, sans-serif;
+}
+
+/* Carte principale */
+.login-card {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    background: transparent;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.12);
+}
+
+/* =================================
+   EN-TÊTE AVEC IMAGE ET LOGO
+================================= */
+
+.login-header {
+    position: relative;
+    height: 280px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    overflow: hidden;
+    padding: 0;
+    background: transparent;
+}
+
+/* Image en arrière-plan */
+.login-illustration {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.login-illustration img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+/* Dégradé sur l'image */
+.login-header::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to bottom,
+        transparent 35%,
+        rgba(255, 255, 255, 0.10) 50%,
+        rgba(255, 255, 255, 0.45) 70%,
+        rgba(255, 255, 255, 0.85) 90%,
+        white 100%
+    );
+    pointer-events: none;
+}
+
+/* Logo et texte bien visibles sur la photo */
+.login-brand {
+    position: relative;
+    z-index: 1;
+    padding: 18px 25px;
+    transform: translateY(-12px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.88);
+    border-radius: 18px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.12);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+/* Organisation du logo */
+.login-brand .brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+/* Icône du logo */
+.login-brand .brand-mark {
+    width: 45px;
+    height: 45px;
+    display: flex;
+}
+
+/* Nom de l'application */
+.login-brand .brand-name {
+    font-size: 25px;
+    font-weight: 700;
+    color: #1e3a8a;
+}
+
+/* Petite phrase */
+.login-brand p {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 10px 0 0;
+}
+
+/* =================================
+   CONTENU DU FORMULAIRE
+================================= */
+
+.login-content {
+    position: relative;
+    z-index: 2;
+    padding: 10px 25px 25px;
+    margin-top: -75px;
+    background: linear-gradient(
+        to bottom,
+        transparent 0,
+        rgba(255, 255, 255, 0.85) 45px,
+        white 100px
+    );
+}
+
+.login-content h2 {
+    color: #0f172a;
+    font-size: 22px;
+    margin: 0 0 7px;
+}
+
+.login-description {
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+/* =================================
+   CHAMPS DE SAISIE
+================================= */
+
+.login-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 16px;
+}
+
+.login-field label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.login-field input {
+    width: 100%;
+    height: 46px;
+    border: 1px solid #dbe3ee;
+    border-radius: 10px;
+    padding: 0 13px;
+    font-size: 14px;
+    outline: none;
+    box-sizing: border-box;
+    background: white;
+}
+
+.login-field input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* =================================
+   MOT DE PASSE
+================================= */
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper input {
+    padding-right: 85px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #64748b;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+/* Mot de passe oublié */
+.forgot-password {
+    text-align: right;
+    margin: -5px 0 17px;
+}
+
+.forgot-password button,
+.visitor-link {
+    background: none;
+    border: none;
+    color: #2563eb;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+/* =================================
+   BOUTON DE CONNEXION
+================================= */
+
+.login-button {
+    width: 100%;
+    height: 46px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.login-button:hover {
+    background: #1d4ed8;
+}
+
+/* Message de retour */
+.login-message {
+    padding: 10px;
+    margin: 12px 0 0;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-radius: 8px;
+    font-size: 12px;
+    text-align: center;
+}
+
+/* =================================
+   SÉPARATEUR
+================================= */
+
+.login-separator {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #94a3b8;
+    font-size: 12px;
+    margin: 20px 0;
+}
+
+.login-separator::before,
+.login-separator::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #e2e8f0;
+}
+
+/* =================================
+   CONNEXION GOOGLE
+================================= */
+
+.google-button {
+    width: 100%;
+    height: 44px;
+    border: 1px solid #dbe3ee;
+    background: white;
+    border-radius: 10px;
+    color: #334155;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.google-button strong {
+    font-size: 17px;
+    color: #4285f4;
+}
+
+/* =================================
+   INSCRIPTION
+================================= */
+
+.register-text {
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 22px;
+}
+
+.register-text a {
+    color: #2563eb;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* =================================
+   ACCÈS VISITEUR
+================================= */
+
+.visitor-section {
+    text-align: center;
+    border-top: 1px solid #f1f5f9;
+    margin-top: 18px;
+    padding-top: 16px;
+}
+
+.visitor-link {
+    font-weight: 600;
+    font-size: 13px;
+}
+
+/* =================================
+   FENÊTRE MODALE DE CONNEXION
+================================= */
+
+.login-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    overflow-y: auto;
+}
+
+/* Carte de connexion dans la fenêtre */
+.login-modal-overlay .login-card {
+    width: 100%;
+    max-width: 420px;
+    max-height: calc(100vh - 30px);
+    overflow-y: auto;
+    background: white;
+    border-radius: 18px;
+}
+
+/* Bouton fermer */
+.login-modal-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 10;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    color: #1e293b;
+    font-size: 25px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* =================================
+   RESPONSIVE
+================================= */
+
+@media (max-width: 480px) {
+    .login-page {
+        padding: 15px;
+    }
+
+    .login-card {
+        border-radius: 16px;
+    }
+
+    .login-header {
+        height: 220px;
+    }
+
+    .login-content {
+        padding: 10px 22px 22px;
+        margin-top: -65px;
+    }
+
+    .login-modal-overlay {
+        padding: 10px;
+    }
+
+    .login-modal-overlay .login-card {
+        max-height: calc(100vh - 20px);
+    }
+}
+
+.auth-switch-button {
+  border: none;
+  background: none;
+  color: #2563eb;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-switch-button:hover {
+  text-decoration: underline;
+}
