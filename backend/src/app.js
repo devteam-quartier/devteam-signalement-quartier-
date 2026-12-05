@@ -12,7 +12,7 @@ app.use(cors(corsOptions));
 app.use(express.json());
 
 app.get("/", (req, res) => {
-  res.json({ message: "API Signalement Quartier fonctionne correctement !" });
+  res.json({ message: "API Signalement Quartier fonctionne correctement ! - Test CD automatique" });
 });
 
 app.use("/api", routes);
