@@ -1,16 +1,72 @@
+
+import { Link } from "react-router-dom";
+
 function Brand({ compact = false }) {
   return (
-    <div className={`brand ${compact ? "brand-compact" : ""}`}>
-      <span className="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 48 48" role="img">
-          <path d="M24 4.5c-9 0-16.2 7.2-16.2 16.1 0 11.6 16.2 23 16.2 23s16.2-11.4 16.2-23C40.2 11.7 33 4.5 24 4.5Z" fill="currentColor" />
-          <path d="m14.6 22.2 9.4-7.5 9.4 7.5v11.1H14.6V22.2Z" fill="white" />
-          <path d="M21 33.3v-7.6h6v7.6" fill="#14B8A6" />
-          <path d="m19.8 23.2 3.1 3.1 6.1-6.3" fill="none" stroke="#2563EB" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </span>
-      <span className="brand-name">Mon Quartier</span>
-    </div>
+    <>
+      <style>{`
+        .brand {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          text-decoration: none;
+          color: #1e293b;
+          width: fit-content;
+        }
+
+        .brand-mark {
+          width: 42px;
+          height: 42px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: #eff6ff;
+          border-radius: 13px;
+          font-size: 22px;
+          flex-shrink: 0;
+        }
+
+        .brand-text {
+          display: flex;
+          flex-direction: column;
+          gap: 3px;
+        }
+
+        .brand-name {
+          font-size: 16px;
+          font-weight: 800;
+          color: #1e3a8a;
+          line-height: 1.2;
+        }
+
+        .brand-name span {
+          color: #2563eb;
+        }
+
+        .brand-subtitle {
+          font-size: 10px;
+          color: #64748b;
+          font-weight: 400;
+        }
+
+        .brand-compact .brand-subtitle {
+          display: none;
+        }
+      `}</style>
+
+      <Link to="/" className={`brand ${compact ? "brand-compact" : ""}`}>
+        <span className="brand-mark" aria-hidden="true">
+          📍
+        </span>
+
+        <span className="brand-text">
+          <span className="brand-name">
+            Chouf <span>problème</span>
+          </span>
+
+        </span>
+      </Link>
+    </>
   );
 }
 
