@@ -1,0 +1,618 @@
+
+:root {
+  --primary-blue: #2563EB;
+  --hover-blue: #1D4ED8;
+  --navy-blue: #1E3A8A;
+  --main-text: #1E293B;
+  --secondary-text: #64748B;
+  --light-blue: #EFF6FF;
+  --border-color: #E2E8F0;
+  --filter-border: #CBDCF0;
+  --card-border: #DBEAFE;
+  --white: #FFFFFF;
+}
+
+/* Aperçu mobile : même format que CreateReport */
+.home-phone-preview {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 25px;
+  background: #F1F5F9;
+  font-family: Arial, sans-serif;
+}
+
+/* Cadre du téléphone */
+.home-phone-screen {
+  width: 390px;
+  height: 820px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--white);
+  border: 8px solid #1E293B;
+  border-radius: 38px;
+  box-shadow: 0 15px 40px rgba(15, 23, 42, 0.15);
+}
+
+/* Barre de statut */
+.home-status-bar {
+  height: 30px;
+  padding: 0 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--main-text);
+  background: var(--white);
+  font-size: 11px;
+  font-weight: bold;
+}
+
+/* Page */
+.home-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+  color: var(--main-text);
+}
+
+/* En-tête */
+.home-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 17px 20px 14px;
+  flex-shrink: 0;
+}
+
+.home-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.home-brand-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--light-blue);
+  font-size: 20px;
+}
+
+.home-brand strong {
+  display: block;
+  color: var(--navy-blue);
+  font-size: 16px;
+}
+
+.home-brand strong span {
+  color: var(--primary-blue);
+}
+
+.home-brand small {
+  display: block;
+  margin-top: 3px;
+  color: var(--secondary-text);
+  font-size: 11px;
+}
+
+.home-notification-button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  background: var(--white);
+  cursor: pointer;
+  font-size: 17px;
+}
+
+/* Zone défilante */
+.home-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 20px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--filter-border) transparent;
+}
+
+.home-content::-webkit-scrollbar {
+  width: 4px;
+}
+
+.home-content::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: var(--filter-border);
+}
+
+/* Présentation */
+.home-welcome {
+  margin-bottom: 25px;
+}
+
+.home-eyebrow {
+  margin: 0 0 8px;
+  color: var(--primary-blue);
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.home-welcome h1 {
+  margin: 0 0 10px;
+  color: var(--navy-blue);
+  font-size: 23px;
+  line-height: 1.3;
+}
+
+.home-welcome > p:not(.home-eyebrow) {
+  margin: 0 0 18px;
+  color: var(--secondary-text);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Bouton signalement */
+.home-create-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 13px;
+  background: var(--primary-blue);
+  color: var(--white);
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.home-create-button:hover {
+  background: var(--hover-blue);
+}
+
+.home-create-icon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 25px;
+}
+
+.home-create-button strong {
+  display: block;
+  font-size: 13px;
+}
+
+.home-create-button small {
+  display: block;
+  margin-top: 4px;
+  color: #DBEAFE;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.home-button-arrow {
+  margin-left: auto;
+  font-size: 25px;
+}
+
+/* Sections */
+.home-section {
+  margin-bottom: 25px;
+}
+
+.home-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 13px;
+}
+
+.home-section-heading h2 {
+  margin: 0;
+  color: var(--navy-blue);
+  font-size: 17px;
+}
+
+.home-section-heading p {
+  margin: 5px 0 0;
+  color: var(--secondary-text);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.home-section-heading > a {
+  flex-shrink: 0;
+  color: var(--primary-blue);
+  font-size: 12px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+/* Statistiques */
+.home-statistics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.home-stat-card {
+  padding: 15px;
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  background: var(--white);
+}
+
+.home-stat-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: var(--light-blue);
+  color: var(--primary-blue);
+  font-size: 18px;
+}
+
+.home-stat-icon-green {
+  background: #DCFCE7;
+  color: #166534;
+}
+
+.home-stat-card strong {
+  display: block;
+  color: var(--navy-blue);
+  font-size: 23px;
+}
+
+.home-stat-card > span {
+  display: block;
+  margin-top: 4px;
+  color: var(--secondary-text);
+  font-size: 11px;
+}
+
+/* Carte de quartier */
+.home-map-card {
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  background: var(--white);
+}
+
+.home-map-decoration {
+  position: relative;
+  height: 105px;
+  overflow: hidden;
+  background:
+    linear-gradient(35deg, transparent 45%, #DBEAFE 46%, #DBEAFE 52%, transparent 53%),
+    linear-gradient(-25deg, transparent 40%, #E0F2FE 41%, #E0F2FE 48%, transparent 49%),
+    #EFF6FF;
+}
+
+.home-map-decoration::before,
+.home-map-decoration::after {
+  position: absolute;
+  content: "";
+  background: #FFFFFF;
+  opacity: 0.9;
+}
+
+.home-map-decoration::before {
+  width: 150%;
+  height: 12px;
+  top: 42px;
+  left: -20px;
+  transform: rotate(-15deg);
+}
+
+.home-map-decoration::after {
+  width: 12px;
+  height: 150%;
+  top: -20px;
+  left: 52%;
+  transform: rotate(20deg);
+}
+
+.home-map-pin {
+  position: absolute;
+  z-index: 1;
+  font-size: 22px;
+}
+
+.pin-one {
+  top: 18px;
+  left: 25%;
+}
+
+.pin-two {
+  top: 52px;
+  right: 25%;
+}
+
+.pin-three {
+  top: 12px;
+  right: 12%;
+}
+
+.home-map-circle {
+  position: absolute;
+  z-index: 2;
+  top: 36px;
+  left: 48%;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 3px solid white;
+  border-radius: 50%;
+  background: var(--primary-blue);
+  color: white;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+}
+
+.home-map-circle span {
+  font-size: 18px;
+}
+
+.home-map-text {
+  padding: 14px;
+}
+
+.home-map-text h3 {
+  margin: 0 0 6px;
+  color: var(--navy-blue);
+  font-size: 14px;
+}
+
+.home-map-text p {
+  margin: 0 0 12px;
+  color: var(--secondary-text);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.home-map-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--primary-blue);
+  font-size: 12px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+/* Liste des signalements */
+.home-reports-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.home-report-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px;
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  background: var(--white);
+  color: inherit;
+  text-decoration: none;
+}
+
+.home-report-image {
+  width: 70px;
+  min-width: 70px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--light-blue);
+  font-size: 22px;
+}
+
+.home-report-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.home-report-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.home-report-status {
+  display: inline-block;
+  margin-bottom: 5px;
+  padding: 4px 7px;
+  border-radius: 20px;
+  background: var(--light-blue);
+  color: var(--primary-blue);
+  font-size: 9px;
+  font-weight: bold;
+}
+
+.status-signale {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.status-valide {
+  background: #DBEAFE;
+  color: #1D4ED8;
+}
+
+.status-pris-en-charge {
+  background: #EDE9FE;
+  color: #6D28D9;
+}
+
+.status-en-cours {
+  background: #FFEDD5;
+  color: #C2410C;
+}
+
+.status-resolu {
+  background: #DCFCE7;
+  color: #166534;
+}
+
+.home-report-info h3 {
+  margin: 0 0 5px;
+  color: var(--main-text);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.home-report-address {
+  margin: 0;
+  color: var(--secondary-text);
+  font-size: 10px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.home-report-date {
+  display: block;
+  margin-top: 5px;
+  color: var(--secondary-text);
+  font-size: 10px;
+}
+
+.home-report-chevron {
+  color: var(--secondary-text);
+  font-size: 22px;
+}
+
+/* Aucun signalement */
+.home-empty-state {
+  padding: 22px 14px;
+  border: 1px dashed var(--filter-border);
+  border-radius: 14px;
+  background: var(--white);
+  text-align: center;
+}
+
+.home-empty-icon {
+  font-size: 28px;
+}
+
+.home-empty-state h3 {
+  margin: 10px 0 6px;
+  color: var(--navy-blue);
+  font-size: 14px;
+}
+
+.home-empty-state p {
+  margin: 0 0 12px;
+  color: var(--secondary-text);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.home-empty-state a {
+  color: var(--primary-blue);
+  font-size: 12px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+/* Navigation du téléphone */
+.home-mobile-navigation {
+  min-height: 66px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 5px 8px 8px;
+  border-top: 1px solid var(--border-color);
+  background: var(--white);
+}
+
+.home-nav-item {
+  min-width: 55px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--secondary-text);
+  text-decoration: none;
+}
+
+.home-nav-item > span {
+  font-size: 21px;
+  line-height: 1;
+}
+
+.home-nav-item small {
+  font-size: 9px;
+}
+
+.home-nav-item.active {
+  color: var(--primary-blue);
+  font-weight: bold;
+}
+
+.home-nav-create {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--primary-blue);
+  color: var(--white);
+  font-size: 24px !important;
+}
+
+.home-dashboard-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid #dbeafe;
+  border-radius: 13px;
+  background: #ffffff;
+  color: #2563eb;
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Téléphone réel : même règle que CreateReport */
+@media (max-width: 480px) {
+  .home-phone-preview {
+    min-height: 100dvh;
+    padding: 0;
+    background: var(--white);
+  }
+
+  .home-phone-screen {
+    width: 100%;
+    height: 100dvh;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .home-content {
+    padding: 0 20px 20px;
+  }
+
+}

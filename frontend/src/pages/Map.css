@@ -1,0 +1,240 @@
+
+/* Aperçu du téléphone */
+.map-phone-preview {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 25px;
+  background: #F1F5F9;
+  font-family: Arial, sans-serif;
+}
+
+/* Écran du téléphone */
+.map-phone-screen {
+  width: 390px;
+  height: 820px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #FFFFFF;
+  border: 8px solid #1E293B;
+  border-radius: 38px;
+  box-shadow: 0 15px 40px rgba(15, 23, 42, 0.15);
+}
+
+/* Barre de statut */
+.map-status-bar {
+  height: 30px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 22px;
+  background: #FFFFFF;
+  color: #1E293B;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Page */
+.map-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+}
+
+/* En-tête */
+.map-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  flex-shrink: 0;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.map-back-link {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #EFF6FF;
+  color: #2563EB;
+  text-decoration: none;
+  font-size: 20px;
+}
+
+.map-header h1 {
+  margin: 0;
+  color: #1E3A8A;
+  font-size: 18px;
+}
+
+.map-header p {
+  margin: 5px 0 0;
+  color: #64748B;
+  font-size: 11px;
+}
+
+/* Compteur */
+.map-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 18px;
+  background: #EFF6FF;
+  flex-shrink: 0;
+}
+
+.map-info-icon {
+  font-size: 24px;
+}
+
+.map-info strong {
+  color: #1E3A8A;
+  font-size: 12px;
+}
+
+.map-info p {
+  margin: 4px 0 0;
+  color: #64748B;
+  font-size: 11px;
+}
+
+/* Zone de la carte */
+.map-content {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Leaflet doit avoir une hauteur réelle */
+.leaflet-map {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* Popup */
+.map-popup {
+  width: 190px;
+  font-family: Arial, sans-serif;
+}
+
+.map-popup-image {
+  width: 100%;
+  height: 95px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.map-popup-category {
+  color: #2563EB;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.map-popup h3 {
+  margin: 6px 0;
+  color: #1E293B;
+  font-size: 14px;
+}
+
+.map-popup p {
+  margin: 5px 0;
+  color: #64748B;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.map-popup-status {
+  display: inline-block;
+  margin: 5px 0;
+  padding: 5px 8px;
+  border-radius: 20px;
+  background: #EFF6FF;
+  color: #2563EB;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.map-popup-link {
+  display: block;
+  margin-top: 10px;
+  padding: 9px;
+  border-radius: 8px;
+  background: #2563EB;
+  color: #FFFFFF !important;
+  text-align: center;
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Message vide */
+.map-empty-message {
+  padding: 10px 16px;
+  background: #FFFFFF;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.map-empty-message p {
+  margin: 0;
+  color: #64748B;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* Navigation inférieure */
+.map-bottom-nav {
+  height: 62px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  border-top: 1px solid #E2E8F0;
+  background: #FFFFFF;
+}
+
+.map-nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: #64748B;
+  text-decoration: none;
+}
+
+.map-nav-item span {
+  font-size: 20px;
+}
+
+.map-nav-item small {
+  font-size: 10px;
+}
+
+/* Format téléphone */
+@media (max-width: 480px) {
+  .map-phone-preview {
+    min-height: 100dvh;
+    padding: 0;
+    background: #FFFFFF;
+  }
+
+  .map-phone-screen {
+    width: 100%;
+    height: 100dvh;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}

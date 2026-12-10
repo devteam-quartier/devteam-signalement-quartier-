@@ -7,13 +7,14 @@ import CreateReport from "./pages/CreateReport";
 import MyReports from "./pages/MyReports";
 import Dashboard from "./pages/Dashboard";
 
+import Notifications from "./pages/Notifications";
+
+import ReportDetails from "./pages/ReportDetails";
+
 function App() {
   return (
     <BrowserRouter>
-      <nav>
-        <Link to="/">Accueil</Link> | <Link to="/login">Connexion</Link> |{" "}
-        <Link to="/register">Inscription</Link> | <Link to="/map">Carte</Link>
-      </nav>
+     
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
@@ -22,6 +23,12 @@ function App() {
         <Route path="/reports/new" element={<CreateReport />} />
         <Route path="/my-reports" element={<MyReports />} />
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/create-report" element={<CreateReport />} />
+        <Route path="/reports/:id" element={<ReportDetails />} />
+        <Route path="/create-report" element={<CreateReport />} />
+        <Route path="/notifications" element={<Notifications />} />
+        
+
       </Routes>
     </BrowserRouter>
   );
