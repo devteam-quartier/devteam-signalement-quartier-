@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./MyReports.css";
 import Logo from "../components/Logo";
-
+import BottomNavbar from "../components/BottomNavbar";
 
 const STORAGE_KEY = "monQuartierReports";
 
@@ -141,28 +141,7 @@ function MyReports() {
           </main>
 
           {/* Navigation inférieure */}
-          <nav className="my-reports-bottom-nav">
-            <Link to="/" className="my-reports-nav-item">
-              <span>⌂</span>
-              <small>Accueil</small>
-            </Link>
-
-            <Link
-              to="/create-report"
-              className="my-reports-nav-item"
-            >
-              <span>＋</span>
-              <small>Signaler</small>
-            </Link>
-
-            <Link
-              to="/my-reports"
-              className="my-reports-nav-item active"
-            >
-              <span>▤</span>
-              <small>Mes signalements</small>
-            </Link>
-          </nav>
+          <BottomNavbar />
 
         </div>
       </div>

@@ -23,7 +23,6 @@ function App() {
         <Route path="/reports/new" element={<CreateReport />} />
         <Route path="/my-reports" element={<MyReports />} />
         <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/create-report" element={<CreateReport />} />
         <Route path="/reports/:id" element={<ReportDetails />} />
         <Route path="/create-report" element={<CreateReport />} />
         <Route path="/notifications" element={<Notifications />} />

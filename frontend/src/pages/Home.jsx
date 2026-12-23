@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Logo from "../components/Logo";
+import BottomNavbar from "../components/BottomNavbar";
 
 import "./Home.css";
 
@@ -218,31 +219,10 @@ function Home() {
             </section>
           </main>
 
-          {/* Navigation mobile */}
-          <nav className="home-mobile-navigation">
-            <Link to="/" className="home-nav-item active">
-              <span>⌂</span>
-              <small>Accueil</small>
-            </Link>
-
-            <Link to="/map" className="home-nav-item">
-              <span>◎</span>
-              <small>Carte</small>
-            </Link>
-
-            <Link
-              to="/create-report"
-              className="home-nav-item home-nav-report"
-            >
-              <span className="home-nav-create">＋</span>
-              <small>Signaler</small>
-            </Link>
-
-            <Link to="/my-reports" className="home-nav-item">
-              <span>▤</span>
-              <small>Mes rapports</small>
-            </Link>
-          </nav>
+            {/* Navigation mobile partagée */}
+          <BottomNavbar />
+          
+          
         </div>
       </div>
     </div>

@@ -1,6 +1,8 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import BottomNavbar from "../components/BottomNavbar";
+
 
 import {
   MapContainer,
@@ -213,28 +215,7 @@ export default function Map() {
           )}
 
           {/* Navigation inférieure */}
-          <nav className="map-bottom-nav">
-            <Link to="/" className="map-nav-item">
-              <span>⌂</span>
-              <small>Accueil</small>
-            </Link>
-
-            <Link
-              to="/create-report"
-              className="map-nav-item"
-            >
-              <span>＋</span>
-              <small>Signaler</small>
-            </Link>
-
-            <Link
-              to="/my-reports"
-              className="map-nav-item"
-            >
-              <span>▤</span>
-              <small>Mes signalements</small>
-            </Link>
-          </nav>
+          <BottomNavbar />
 
         </div>
       </div>

@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Logo from "../components/Logo";
+import BottomNavbar from "../components/BottomNavbar";
 
 import {
   MapContainer,
@@ -611,6 +612,7 @@ function CreateReport() {
               )}
             </div>
           </main>
+          <BottomNavbar />
         </div>
       </div>
     </div>
