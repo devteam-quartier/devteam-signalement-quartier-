@@ -1,17 +1,12 @@
 
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Brand from "../components/Brand";
 import "./Register.css";
 
-function maskEmail(email) {
-  const [local, domain] = email.split("@");
-
-  if (!local || !domain) return email;
-
-  return `${local.slice(0, 1)}***@${domain}`;
-}
-
 function Register({ onLoginClick }) {
+  const navigate = useNavigate();
+
   const [name, setName] = useState("");
   const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
@@ -19,16 +14,17 @@ function Register({ onLoginClick }) {
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
 
-  const [profilePhoto, setProfilePhoto] = useState(null);
   const [photoPreview, setPhotoPreview] = useState("");
+  const [photoFile, setPhotoFile] = useState(null);
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const [verificationOpen, setVerificationOpen] = useState(false);
-  const [formError, setFormError] = useState("");
 
-  // Vérification des règles du mot de passe
+  const [formError, setFormError] = useState("");
+  const [success, setSuccess] = useState(false);
+  const [loading, setLoading] = useState(false);
+
   const passwordRules = useMemo(() => ({
     length: password.length >= 8,
     upper: /[A-Z]/.test(password),
@@ -37,19 +33,18 @@ function Register({ onLoginClick }) {
   }), [password]);
 
   const passwordStrong = Object.values(passwordRules).every(Boolean);
+  const passwordsMatch = password.length > 0 && password === confirmation;
 
-  const passwordsMatch =
-    password.length > 0 && password === confirmation;
-
-  // Vérifier si le formulaire peut être envoyé
   const canSubmit =
     name.trim().length >= 2 &&
     firstName.trim().length >= 2 &&
     email.includes("@") &&
     phone.trim().length >= 8 &&
+    phone.trim().length <= 20 &&
     passwordStrong &&
     passwordsMatch &&
-    acceptedTerms;
+    acceptedTerms &&
+    !loading;
 
   // Sélectionner une photo de profil
   const handlePhotoChange = (event) => {
@@ -57,23 +52,51 @@ function Register({ onLoginClick }) {
 
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      setFormError("Veuillez sélectionner une image valide.");
+    const typesAutorises = [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ];
+
+    if (!typesAutorises.includes(file.type)) {
+      setFormError("Formats acceptés : JPG, PNG et WEBP.");
+      setPhotoFile(null);
+      setPhotoPreview((anciennePreview) => {
+        if (anciennePreview) {
+          URL.revokeObjectURL(anciennePreview);
+        }
+        return "";
+      });
+      event.target.value = "";
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
       setFormError("La photo ne doit pas dépasser 5 Mo.");
+      setPhotoFile(null);
+      setPhotoPreview((anciennePreview) => {
+        if (anciennePreview) {
+          URL.revokeObjectURL(anciennePreview);
+        }
+        return "";
+      });
+      event.target.value = "";
       return;
     }
 
     setFormError("");
-    setProfilePhoto(file);
-    setPhotoPreview(URL.createObjectURL(file));
+    setPhotoFile(file);
+
+    setPhotoPreview((anciennePreview) => {
+      if (anciennePreview) {
+        URL.revokeObjectURL(anciennePreview);
+      }
+      return URL.createObjectURL(file);
+    });
   };
 
-  // Valider le formulaire
-  const handleSubmit = (event) => {
+  // Envoyer les informations au backend
+  const handleSubmit = async (event) => {
     event.preventDefault();
     setFormError("");
 
@@ -89,24 +112,94 @@ function Register({ onLoginClick }) {
       return;
     }
 
-    // Le rôle CITOYEN et la date seront définis par le backend
-    setVerificationOpen(true);
-  };
+    if (phone.trim().length < 8 || phone.trim().length > 20) {
+      setFormError("Vérifiez votre numéro de téléphone.");
+      return;
+    }
 
-  // Retourner à la connexion dans la même fenêtre
-  const handleBackToLogin = () => {
-    setVerificationOpen(false);
+    setLoading(true);
 
-    if (onLoginClick) {
-      onLoginClick();
+    try {
+      const formData = new FormData();
+
+      formData.append("nom", name.trim());
+      formData.append("prenom", firstName.trim());
+      formData.append("email", email.trim());
+      formData.append("telephone", phone.trim());
+      formData.append("mot_de_passe", password);
+
+      if (photoFile) {
+        formData.append("photo_profil", photoFile);
+      }
+
+      const response = await fetch(
+        "http://localhost:5000/api/auth/register",
+        {
+          method: "POST",
+          body: formData
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setFormError(data.message || "Erreur lors de l'inscription.");
+        return;
+      }
+
+      setSuccess(true);
+
+    } catch (error) {
+      setFormError(
+        "Impossible de contacter le serveur. Vérifiez que le backend fonctionne."
+      );
+    } finally {
+      setLoading(false);
     }
   };
+
+  const handleBackToLogin = () => {
+    if (onLoginClick) {
+      onLoginClick();
+    } else {
+      navigate("/login");
+    }
+  };
+
+  // Page de confirmation
+  if (success) {
+    return (
+      <main className="login-page register-page">
+        <section className="login-card register-card">
+          <div className="login-content register-content">
+            <h2>Inscription réussie !</h2>
+
+            <p className="login-description">
+              Votre compte citoyen a été créé avec succès.
+            </p>
+
+            <p>
+              Vous pouvez maintenant vous connecter avec votre adresse e-mail
+              et votre mot de passe.
+            </p>
+
+            <button
+              type="button"
+              className="login-button"
+              onClick={handleBackToLogin}
+            >
+              Aller à la connexion
+            </button>
+          </div>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <main className="login-page register-page">
       <section className="login-card register-card">
 
-        {/* En-tête de l'inscription */}
         <header className="login-header">
           <div className="login-illustration">
             <img
@@ -121,9 +214,7 @@ function Register({ onLoginClick }) {
           </div>
         </header>
 
-        {/* Contenu du formulaire */}
         <div className="login-content register-content">
-
           <h2>Créer un compte</h2>
 
           <p className="login-description">
@@ -132,19 +223,13 @@ function Register({ onLoginClick }) {
 
           <form onSubmit={handleSubmit}>
 
-            {/* Photo de profil avec avatar par défaut */}
+            {/* Photo de profil */}
             <div className="register-photo-section">
               <div className="register-photo-preview">
                 {photoPreview ? (
-                  <img
-                    src={photoPreview}
-                    alt="Photo de profil"
-                  />
+                  <img src={photoPreview} alt="Photo de profil" />
                 ) : (
-                  <svg
-                    viewBox="0 0 100 100"
-                    className="default-avatar"
-                  >
+                  <svg viewBox="0 0 100 100" className="default-avatar">
                     <circle cx="50" cy="50" r="50" fill="#dbeafe" />
                     <circle cx="50" cy="37" r="17" fill="#60a5fa" />
                     <path
@@ -162,12 +247,12 @@ function Register({ onLoginClick }) {
               <input
                 id="profilePhoto"
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
                 onChange={handlePhotoChange}
                 hidden
               />
 
-              <small>Photo facultative</small>
+              <small>Photo facultative (5 Mo maximum)</small>
             </div>
 
             {/* Nom */}
@@ -198,7 +283,7 @@ function Register({ onLoginClick }) {
               />
             </div>
 
-            {/* Adresse e-mail */}
+            {/* Email */}
             <div className="login-field">
               <label htmlFor="register-email">Adresse e-mail</label>
               <input
@@ -299,12 +384,10 @@ function Register({ onLoginClick }) {
               </div>
             </div>
 
-            {/* Vérification de la correspondance */}
             {confirmation && (
               <p
-                className={`match-message ${
-                  passwordsMatch ? "match-ok" : "match-error"
-                }`}
+                className={`match-message ${passwordsMatch ? "match-ok" : "match-error"
+                  }`}
               >
                 {passwordsMatch
                   ? "Les mots de passe correspondent."
@@ -312,7 +395,7 @@ function Register({ onLoginClick }) {
               </p>
             )}
 
-            {/* Conditions d'utilisation */}
+            {/* Conditions */}
             <label className="terms-check">
               <input
                 type="checkbox"
@@ -327,76 +410,33 @@ function Register({ onLoginClick }) {
               </span>
             </label>
 
-            {/* Message d'erreur */}
             {formError && (
               <p className="login-message" role="alert">
                 {formError}
               </p>
             )}
 
-            {/* Bouton de création du compte */}
             <button
               type="submit"
               className="login-button"
               disabled={!canSubmit}
             >
-              Créer mon compte
+              {loading ? "Création du compte..." : "Créer mon compte"}
             </button>
           </form>
 
-          {/* Retour à la connexion sans changer de page */}
           <p className="register-text">
             Déjà un compte ?{" "}
             <button
               type="button"
               className="auth-switch-button"
-              onClick={onLoginClick}
+              onClick={handleBackToLogin}
             >
               Se connecter
             </button>
           </p>
-
         </div>
       </section>
-
-      {/* Fenêtre de confirmation */}
-      {verificationOpen && (
-        <div className="login-modal-overlay">
-          <section className="login-modal-content register-success-modal">
-
-            <h2>Vérifiez votre boîte mail</h2>
-
-            <p>
-              Une vérification sera nécessaire pour activer votre compte.
-            </p>
-
-            <p className="masked-email">
-              {maskEmail(email)}
-            </p>
-
-            <p className="modal-small-note">
-              L'envoi de l'e-mail sera activé avec le backend.
-            </p>
-
-            <button
-              type="button"
-              className="login-button"
-              onClick={() => setVerificationOpen(false)}
-            >
-              J'ai compris
-            </button>
-
-            <button
-              type="button"
-              className="auth-switch-button"
-              onClick={handleBackToLogin}
-            >
-              Retour à la connexion
-            </button>
-
-          </section>
-        </div>
-      )}
     </main>
   );
 }
