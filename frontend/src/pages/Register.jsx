@@ -149,7 +149,7 @@ function Register({ onLoginClick }) {
 
       setSuccess(true);
 
-    } catch (error) {
+    } catch {
       setFormError(
         "Impossible de contacter le serveur. Vérifiez que le backend fonctionne."
       );

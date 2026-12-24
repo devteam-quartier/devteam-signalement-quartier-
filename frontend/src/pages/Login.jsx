@@ -69,7 +69,7 @@ function Login({ onRegisterClick, onLoginSuccess }) {
       // Rediriger selon le rôle
       navigate(route, { replace: true });
 
-    } catch (error) {
+    } catch {
       setMessage(
         "Impossible de contacter le serveur. Vérifiez que le backend fonctionne."
       );

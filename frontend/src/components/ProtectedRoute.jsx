@@ -59,7 +59,7 @@ function ProtectedRoute({ allowedRoles, children }) {
 
         setStatus("authenticated");
 
-      } catch (error) {
+      } catch {
         if (actif) setStatus("error");
       }
     };
