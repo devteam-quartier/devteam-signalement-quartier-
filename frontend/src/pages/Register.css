@@ -1,0 +1,202 @@
+
+/* La page inscription reprend le même fond que la connexion */
+.register-page {
+  min-height: 100vh;
+  padding: 30px 15px;
+}
+
+/* Même carte que la connexion */
+.register-card {
+  max-width: 520px;
+  margin: auto;
+}
+
+/* Contenu du formulaire */
+.register-content {
+  padding-top: 25px;
+}
+
+.register-content h2 {
+  text-align: center;
+  color: #1e293b;
+}
+
+.register-content .login-description {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+/* Photo de profil */
+.register-photo-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 22px;
+}
+
+.register-photo-preview {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #dbeafe;
+  border: 3px solid #bfdbfe;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.register-photo-preview img,
+.default-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.register-photo-section label {
+  color: #2563eb;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.register-photo-section label:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+.register-photo-section input[type="file"] {
+  display: none;
+}
+
+.register-photo-section small {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+/* Texte cliquable pour choisir une photo */
+.register-photo-section label {
+  color: #2563eb;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.register-photo-section label:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+/* Champ fichier masqué */
+.register-photo-section input[type="file"] {
+  display: none;
+}
+
+.register-photo-section small {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+/* Champs */
+.register-content .login-field {
+  margin-bottom: 15px;
+}
+
+/* Règles du mot de passe */
+.password-rules {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin: 5px 0 15px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.password-rules .rule-ok {
+  color: #16a34a;
+}
+
+/* Confirmation */
+.match-message {
+  font-size: 12px;
+  margin: -5px 0 12px;
+}
+
+.match-ok {
+  color: #16a34a;
+}
+
+.match-error {
+  color: #dc2626;
+}
+
+/* Conditions */
+.register-content .terms-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 15px 0;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.register-content .terms-check input {
+  margin-top: 3px;
+  accent-color: #2563eb;
+}
+
+/* Bouton désactivé */
+.register-content .login-button:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* Fenêtre de confirmation */
+.register-success-modal {
+  width: 100%;
+  max-width: 400px;
+  margin: auto;
+  padding: 30px;
+  border-radius: 18px;
+  background: white;
+  text-align: center;
+}
+
+.register-success-modal h2 {
+  color: #1e293b;
+}
+
+.register-success-modal p {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.register-success-modal .masked-email {
+  font-weight: 700;
+  color: #334155;
+}
+
+.register-success-modal a {
+  display: block;
+  margin-top: 15px;
+  color: #2563eb;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .register-page {
+    padding: 15px 10px;
+  }
+
+  .register-content {
+    padding: 20px 16px;
+  }
+
+  .password-rules {
+    grid-template-columns: 1fr 1fr;
+  }
+}
