@@ -1,32 +1,26 @@
-
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import "./MyReports.css";
-import Logo from "../components/Logo";
 import BottomNavbar from "../components/BottomNavbar";
 
 const STORAGE_KEY = "monQuartierReports";
 
 function MyReports() {
-  const [reports, setReports] = useState([]);
-
-  useEffect(() => {
+  const [reports] = useState(() => {
     try {
       const storedReports = localStorage.getItem(STORAGE_KEY);
       const parsedReports = JSON.parse(storedReports || "[]");
 
-      if (Array.isArray(parsedReports)) {
-        setReports(parsedReports);
-      }
+      return Array.isArray(parsedReports) ? parsedReports : [];
     } catch (error) {
       console.error("Erreur de lecture des signalements :", error);
+      return [];
     }
-  }, []);
+  });
 
   return (
     <div className="my-reports-phone-preview">
       <div className="my-reports-phone-screen">
-
         {/* Barre de statut du téléphone */}
         <div className="my-reports-status-bar">
           <span>14:37</span>
@@ -34,7 +28,6 @@ function MyReports() {
         </div>
 
         <div className="my-reports-page">
-
           {/* En-tête */}
           <header className="my-reports-header">
             <Link to="/" className="my-reports-back">
@@ -78,7 +71,6 @@ function MyReports() {
                     key={report.id}
                   >
                     <article className="report-card">
-
                       {report.photo ? (
                         <img
                           src={report.photo}
@@ -92,10 +84,8 @@ function MyReports() {
                       )}
 
                       <div className="report-card-content">
-
                         <span className="report-category">
-                          {(report.category || "AUTRE")
-                            .replaceAll("_", " ")}
+                          {(report.category || "AUTRE").replaceAll("_", " ")}
                         </span>
 
                         <h2>{report.title || "Signalement"}</h2>
@@ -106,8 +96,7 @@ function MyReports() {
                         </p>
 
                         <div className="report-card-location">
-                          📍 {report.address ||
-                            "Localisation non précisée"}
+                          📍 {report.address || "Localisation non précisée"}
                         </div>
 
                         <div className="report-card-footer">
@@ -124,7 +113,6 @@ function MyReports() {
                           Voir les détails
                           <span>→</span>
                         </div>
-
                       </div>
                     </article>
                   </Link>
@@ -142,7 +130,6 @@ function MyReports() {
 
           {/* Navigation inférieure */}
           <BottomNavbar />
-
         </div>
       </div>
     </div>

@@ -77,7 +77,18 @@ const categoryIcons = {
 };
 
 function Dashboard() {
-  const [reports, setReports] = useState([]);
+  const [reports, setReports] = useState(() => {
+    try {
+      const savedReports = JSON.parse(
+        localStorage.getItem("monQuartierReports") || "[]"
+      );
+
+      return Array.isArray(savedReports) ? savedReports : [];
+    } catch (error) {
+      console.error("Erreur de chargement du dashboard :", error);
+      return [];
+    }
+  });
 
   const loadReports = useCallback(() => {
     try {
@@ -93,9 +104,6 @@ function Dashboard() {
   }, []);
 
   useEffect(() => {
-    loadReports();
-
-    // Actualiser les données lorsque l'utilisateur revient sur la page.
     window.addEventListener("focus", loadReports);
     window.addEventListener("storage", loadReports);
 
@@ -169,7 +177,7 @@ function Dashboard() {
       <div className="dashboard-phone-screen">
         <div className="dashboard-status-bar">
           <span>14:37</span>
-          <span>Wi-Fi　87%</span>
+          <span>Wi-Fi 87%</span>
         </div>
 
         <div className="dashboard-page">

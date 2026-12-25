@@ -1,5 +1,4 @@
-
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import Logo from "../components/Logo";
 import BottomNavbar from "../components/BottomNavbar";
@@ -13,22 +12,20 @@ function getStatusClass(status = "Signalé") {
     .replace(/[\u0300-\u036f]/g, "")
     .replaceAll(" ", "-");
 }
-  
-function Home() {
-  const [reports, setReports] = useState([]);
 
-  useEffect(() => {
+function Home() {
+  const [reports] = useState(() => {
     try {
       const savedReports = JSON.parse(
         localStorage.getItem("monQuartierReports") || "[]"
       );
 
-      setReports(Array.isArray(savedReports) ? savedReports : []);
+      return Array.isArray(savedReports) ? savedReports : [];
     } catch (error) {
       console.error("Erreur de lecture des signalements :", error);
-      setReports([]);
+      return [];
     }
-  }, []);
+  });
 
   const resolvedReports = reports.filter(
     (report) =>
@@ -44,7 +41,7 @@ function Home() {
         {/* Barre de statut du téléphone */}
         <div className="home-status-bar">
           <span>14:37</span>
-          <span>Wi-Fi　87%</span>
+          <span>Wi-Fi 87%</span>
         </div>
 
         <div className="home-page">
@@ -53,13 +50,13 @@ function Home() {
             <Logo />
 
             <Link
-  to="/notifications"
-  className="home-notification-button"
-  aria-label="Notifications"
-  title="Notifications"
->
-  🔔
-</Link>
+              to="/notifications"
+              className="home-notification-button"
+              aria-label="Notifications"
+              title="Notifications"
+            >
+              🔔
+            </Link>
           </header>
 
           {/* Contenu défilant */}
@@ -74,11 +71,13 @@ function Home() {
                 Signalez les problèmes près de chez vous et
                 suivez leur évolution.
               </p>
-                  <Link to="/dashboard" className="home-dashboard-link">
-  <span>📊</span>
-  Consulter mon tableau de bord
-  <span>›</span>
-</Link>
+
+              <Link to="/dashboard" className="home-dashboard-link">
+                <span>📊</span>
+                Consulter mon tableau de bord
+                <span>›</span>
+              </Link>
+
               <Link
                 to="/create-report"
                 className="home-create-button"
@@ -219,10 +218,8 @@ function Home() {
             </section>
           </main>
 
-            {/* Navigation mobile partagée */}
+          {/* Navigation mobile partagée */}
           <BottomNavbar />
-          
-          
         </div>
       </div>
     </div>
@@ -230,4 +227,3 @@ function Home() {
 }
 
 export default Home;
-

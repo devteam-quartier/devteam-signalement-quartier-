@@ -1,7 +1,5 @@
-
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import Logo from "../components/Logo";
 import BottomNavbar from "../components/BottomNavbar";
 
 import {
@@ -126,7 +124,6 @@ function CreateReport() {
       setAddress(data[0].display_name);
     } catch (error) {
       console.error("Erreur de recherche :", error);
-
       alert("Impossible de rechercher cette localisation.");
     } finally {
       setSearching(false);
@@ -315,7 +312,7 @@ function CreateReport() {
       <div className="report-phone-screen">
         <div className="report-status-bar">
           <span>14:37</span>
-          <span>Wi-Fi　87%</span>
+          <span>Wi-Fi 87%</span>
         </div>
 
         <div className="report-page">
@@ -352,8 +349,8 @@ function CreateReport() {
             {step === 1
               ? "Le problème"
               : step === 2
-              ? "La localisation"
-              : "Vérification"}
+                ? "La localisation"
+                : "Vérification"}
           </p>
 
           <main className="report-content">
@@ -612,6 +609,7 @@ function CreateReport() {
               )}
             </div>
           </main>
+
           <BottomNavbar />
         </div>
       </div>

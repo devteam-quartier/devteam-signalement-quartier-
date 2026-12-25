@@ -1,5 +1,4 @@
-
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import "./ReportDetails.css";
 
@@ -24,18 +23,15 @@ function readReports() {
 export default function ReportDetails() {
   const { id } = useParams();
 
-  const [report, setReport] = useState(null);
-  const [commentText, setCommentText] = useState("");
-
-  useEffect(() => {
+  const [report, setReport] = useState(() => {
     const reports = readReports();
 
-    const selected = reports.find(
-      (item) => String(item.id) === String(id)
+    return (
+      reports.find((item) => String(item.id) === String(id)) || null
     );
+  });
 
-    setReport(selected || null);
-  }, [id]);
+  const [commentText, setCommentText] = useState("");
 
   function updateReport(updatedReport) {
     const reports = readReports().map((item) =>
@@ -94,7 +90,6 @@ export default function ReportDetails() {
   return (
     <div className="details-phone-preview">
       <div className="details-phone-screen">
-
         {/* Barre de statut */}
         <div className="details-status-bar">
           <span>14:37</span>
@@ -102,7 +97,6 @@ export default function ReportDetails() {
         </div>
 
         <div className="details-page">
-
           {/* En-tête */}
           <header className="details-header">
             <Link to="/my-reports" className="details-back-link">
@@ -116,10 +110,10 @@ export default function ReportDetails() {
           <main className="details-content">
             {!report ? (
               <div className="details-empty-state">
-                <span>📍</span>
+                <span>📄</span>
                 <h2>Signalement introuvable</h2>
                 <p>
-                  Ce signalement n’existe pas ou a été supprimé.
+                  Ce signalement n'existe pas ou a été supprimé.
                 </p>
 
                 <Link to="/my-reports" className="details-return-button">
@@ -140,19 +134,14 @@ export default function ReportDetails() {
                   {report.status || "Signalé"}
                 </span>
 
-                <h2 className="details-title">
-                  {report.title}
-                </h2>
+                <h2 className="details-title">{report.title}</h2>
 
                 <p className="details-address">
                   📍 {report.address || "Localisation non précisée"}
                 </p>
 
                 <p className="details-date">
-                  Publié le{" "}
-                  {report.createdAt
-                    ? report.createdAt
-                    : "—"}
+                  Publié le {report.createdAt || "—"}
                 </p>
 
                 {/* Description */}
@@ -170,7 +159,7 @@ export default function ReportDetails() {
                   <h3>Soutenir ce signalement</h3>
 
                   <p>
-                    Aidez à attirer l’attention sur ce problème
+                    Aidez à attirer l'attention sur ce problème
                     dans votre quartier.
                   </p>
 
@@ -185,9 +174,7 @@ export default function ReportDetails() {
                       ? "✓ Vous soutenez ce signalement"
                       : "♡ Moi aussi, je suis concerné"}
 
-                    <span>
-                      {report.supports?.length || 0}
-                    </span>
+                    <span>{report.supports?.length || 0}</span>
                   </button>
                 </section>
 
@@ -204,9 +191,7 @@ export default function ReportDetails() {
                         }`}
                       >
                         <div className="timeline-marker">
-                          {currentStep >= index
-                            ? "✓"
-                            : index + 1}
+                          {currentStep >= index ? "✓" : index + 1}
                         </div>
 
                         <span>{step}</span>
@@ -266,15 +251,12 @@ export default function ReportDetails() {
 
           {/* Navigation inférieure */}
           <nav className="details-bottom-nav">
-            <Link to="/" className="details-nav-item">
+            <Link to="/home" className="details-nav-item">
               <span>⌂</span>
               <small>Accueil</small>
             </Link>
 
-            <Link
-              to="/create-report"
-              className="details-nav-item"
-            >
+            <Link to="/create-report" className="details-nav-item">
               <span>＋</span>
               <small>Signaler</small>
             </Link>
@@ -283,11 +265,10 @@ export default function ReportDetails() {
               to="/my-reports"
               className="details-nav-item active"
             >
-              <span>▤</span>
+              <span>◧</span>
               <small>Mes signalements</small>
             </Link>
           </nav>
-
         </div>
       </div>
     </div>
