@@ -44,7 +44,33 @@ function Notifications() {
   };
 
   useEffect(() => {
-    chargerNotifications();
+    let actif = true;
+
+    api.get("/notifications")
+      .then((response) => {
+        if (actif) {
+          setNotifications(response.data.notifications || []);
+        }
+      })
+      .catch((err) => {
+        console.error("Erreur de chargement des notifications :", err);
+
+        if (actif) {
+          setError(
+            err.response?.data?.message ||
+            "Impossible de charger les notifications."
+          );
+        }
+      })
+      .finally(() => {
+        if (actif) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      actif = false;
+    };
   }, []);
 
   const notificationsNonLues = notifications.filter(

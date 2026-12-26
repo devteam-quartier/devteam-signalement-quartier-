@@ -7,12 +7,6 @@ import "./Profile.css";
 function Profile() {
     const navigate = useNavigate();
 
-    const deconnecter = () => {
-        sessionStorage.removeItem("token");
-        sessionStorage.removeItem("user");
-        navigate("/visitor", { replace: true });
-    };
-
     const [utilisateur, setUtilisateur] = useState(null);
     const [chargement, setChargement] = useState(true);
     const [message, setMessage] = useState("");
@@ -35,10 +29,55 @@ function Profile() {
         confirmation_mot_de_passe: "",
     });
 
+    const deconnecter = () => {
+        sessionStorage.removeItem("token");
+        sessionStorage.removeItem("user");
+        navigate("/visitor", { replace: true });
+    };
+
+    // Chargement initial du profil
     useEffect(() => {
-        chargerProfil();
+        let actif = true;
+
+        const charger = async () => {
+            try {
+                const response = await api.get("/auth/me");
+
+                if (!actif) return;
+
+                const user = response.data.utilisateur;
+
+                setUtilisateur(user);
+                setFormulaire({
+                    nom: user.nom || "",
+                    prenom: user.prenom || "",
+                    email: user.email || "",
+                    telephone: user.telephone || "",
+                });
+
+                setApercu(user.photo_profil || "");
+            } catch (error) {
+                if (!actif) return;
+
+                setErreur(
+                    error.response?.data?.message ||
+                    "Impossible de récupérer votre profil."
+                );
+            } finally {
+                if (actif) {
+                    setChargement(false);
+                }
+            }
+        };
+
+        charger();
+
+        return () => {
+            actif = false;
+        };
     }, []);
 
+    // Rechargement du profil après modification
     const chargerProfil = async () => {
         try {
             const response = await api.get("/auth/me");
