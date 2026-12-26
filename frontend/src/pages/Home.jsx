@@ -1,51 +1,145 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import api from "../services/api";
 import Logo from "../components/Logo";
 import BottomNavbar from "../components/BottomNavbar";
 
 import "./Home.css";
 
+const REPORTS_PER_PAGE = 3;
+
 function getStatusClass(status = "Signalé") {
-  return status
+  return String(status)
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .replaceAll(" ", "-");
+    .replaceAll(" ", "-")
+    .replaceAll("_", "-");
+}
+
+function isResolved(status) {
+  return String(status || "")
+    .toUpperCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replaceAll(" ", "_") === "RESOLU";
+}
+
+function getReportImage(photo) {
+  if (!photo) return null;
+
+  if (photo.startsWith("http://") || photo.startsWith("https://")) {
+    return photo;
+  }
+
+  return photo.startsWith("/") ? photo : `/${photo}`;
 }
 
 function Home() {
-  const [reports] = useState(() => {
-    try {
-      const savedReports = JSON.parse(
-        localStorage.getItem("monQuartierReports") || "[]"
-      );
+  const navigate = useNavigate();
 
-      return Array.isArray(savedReports) ? savedReports : [];
-    } catch (error) {
-      console.error("Erreur de lecture des signalements :", error);
-      return [];
-    }
-  });
+  const [allReports, setAllReports] = useState([]);
+  const [myReports, setMyReports] = useState([]);
+  const [visibleCount, setVisibleCount] = useState(REPORTS_PER_PAGE);
+  const [loadingAll, setLoadingAll] = useState(true);
+  const [errorAll, setErrorAll] = useState("");
 
-  const resolvedReports = reports.filter(
-    (report) =>
-      report.status?.toLowerCase() === "résolu" ||
-      report.status?.toLowerCase() === "resolu"
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadReports = async () => {
+      const token = sessionStorage.getItem("token");
+
+      if (!token) {
+        navigate("/login", { replace: true });
+        return;
+      }
+
+      try {
+        const response = await api.get("/signalements/carte");
+
+        if (!cancelled) {
+          setAllReports(
+            Array.isArray(response.data) ? response.data : []
+          );
+        }
+      } catch (error) {
+        console.error("Erreur de chargement des signalements publics :", error);
+
+        if (!cancelled) {
+          setErrorAll("Impossible de charger les signalements du quartier.");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoadingAll(false);
+        }
+      }
+
+      try {
+        const response = await api.get(
+          "/signalements/mes-signalements",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        if (!cancelled) {
+          setMyReports(
+            Array.isArray(response.data) ? response.data : []
+          );
+        }
+      } catch (error) {
+        console.error("Erreur de chargement de mes signalements :", error);
+
+        if (error.response?.status === 401) {
+          sessionStorage.removeItem("token");
+          sessionStorage.removeItem("user");
+
+          if (!cancelled) {
+            navigate("/login", { replace: true });
+          }
+        }
+      }
+    };
+
+    loadReports();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate]);
+
+  const resolvedReports = myReports.filter((report) =>
+    isResolved(report.status)
   ).length;
 
-  const recentReports = reports.slice(0, 3);
+  const visibleReports = allReports.slice(0, visibleCount);
+
+  const handleShowMore = () => {
+    setVisibleCount((previous) =>
+      Math.min(previous + REPORTS_PER_PAGE, allReports.length)
+    );
+  };
+
+  const handleShowLess = () => {
+    setVisibleCount(REPORTS_PER_PAGE);
+  };
+
+  const allReportsVisible = visibleCount >= allReports.length;
 
   return (
     <div className="home-phone-preview">
       <div className="home-phone-screen">
-        {/* Barre de statut du téléphone */}
+
         <div className="home-status-bar">
           <span>14:37</span>
           <span>Wi-Fi 87%</span>
         </div>
 
         <div className="home-page">
-          {/* En-tête */}
+
           <header className="home-header">
             <Logo />
 
@@ -59,9 +153,8 @@ function Home() {
             </Link>
           </header>
 
-          {/* Contenu défilant */}
           <main className="home-content">
-            {/* Présentation */}
+
             <section className="home-welcome">
               <p className="home-eyebrow">BIENVENUE</p>
 
@@ -72,28 +165,20 @@ function Home() {
                 suivez leur évolution.
               </p>
 
-              <Link to="/dashboard" className="home-dashboard-link">
-                <span>📊</span>
-                Consulter mon tableau de bord
-                <span>›</span>
-              </Link>
-
-              <Link
-                to="/create-report"
-                className="home-create-button"
-              >
+              <Link to="/create-report" className="home-create-button">
                 <span className="home-create-icon">＋</span>
 
                 <span>
                   <strong>Signaler un problème</strong>
-                  <small>Agissons ensemble pour notre quartier</small>
+                  <small>
+                    Agissons ensemble pour notre quartier
+                  </small>
                 </span>
 
                 <span className="home-button-arrow">›</span>
               </Link>
             </section>
 
-            {/* Statistiques */}
             <section className="home-section">
               <div className="home-section-heading">
                 <h2>Mon activité</h2>
@@ -102,8 +187,8 @@ function Home() {
               <div className="home-statistics">
                 <article className="home-stat-card">
                   <div className="home-stat-icon">📋</div>
-                  <strong>{reports.length}</strong>
-                  <span>Signalements</span>
+                  <strong>{myReports.length}</strong>
+                  <span>Mes signalements</span>
                 </article>
 
                 <article className="home-stat-card">
@@ -111,12 +196,11 @@ function Home() {
                     ✓
                   </div>
                   <strong>{resolvedReports}</strong>
-                  <span>Résolus</span>
+                  <span>Mes signalements résolus</span>
                 </article>
               </div>
             </section>
 
-            {/* Carte */}
             <section className="home-section">
               <div className="home-section-heading">
                 <div>
@@ -130,6 +214,7 @@ function Home() {
                   <span className="home-map-pin pin-one">📍</span>
                   <span className="home-map-pin pin-two">📍</span>
                   <span className="home-map-pin pin-three">📍</span>
+
                   <div className="home-map-circle">
                     <span>⌖</span>
                   </div>
@@ -137,6 +222,7 @@ function Home() {
 
                 <div className="home-map-text">
                   <h3>Découvrez votre quartier</h3>
+
                   <p>
                     Consultez les problèmes signalés autour de vous.
                   </p>
@@ -148,77 +234,108 @@ function Home() {
               </div>
             </section>
 
-            {/* Mes signalements */}
             <section className="home-section home-reports-section">
               <div className="home-section-heading">
-                <h2>Mes signalements</h2>
-
-                <Link to="/my-reports">
-                  Voir tout
-                </Link>
+                <h2>Les signalements</h2>
               </div>
 
-              {reports.length === 0 ? (
+              {loadingAll ? (
+                <div className="home-empty-state">
+                  <p>Chargement des signalements...</p>
+                </div>
+              ) : errorAll ? (
+                <div className="home-empty-state">
+                  <p>{errorAll}</p>
+                </div>
+              ) : allReports.length === 0 ? (
                 <div className="home-empty-state">
                   <span className="home-empty-icon">📄</span>
                   <h3>Aucun signalement</h3>
                   <p>
-                    Vos signalements apparaîtront ici après
-                    leur création.
+                    Aucun signalement n'est disponible pour le moment.
                   </p>
-
-                  <Link to="/create-report">
-                    Créer mon premier signalement
-                  </Link>
                 </div>
               ) : (
-                <div className="home-reports-list">
-                  {recentReports.map((report) => (
-                    <Link
-                      to={`/reports/${report.id}`}
-                      className="home-report-card"
-                      key={report.id}
-                    >
-                      <div className="home-report-image">
-                        {report.photo ? (
-                          <img
-                            src={report.photo}
-                            alt={report.title || "Photo du signalement"}
-                          />
-                        ) : (
-                          <span>📷</span>
-                        )}
-                      </div>
+                <>
+                  <div className="home-reports-list">
+                    {visibleReports.map((report) => {
+                      const image = getReportImage(report.photo);
 
-                      <div className="home-report-info">
-                        <span
-                          className={`home-report-status status-${getStatusClass(
-                            report.status
-                          )}`}
+                      return (
+                        <Link
+                          to={`/reports/${report.id}`}
+                          state={{ from: "/home" }}
+                          className="home-report-card"
+                          key={report.id}
                         >
-                          {report.status || "Signalé"}
-                        </span>
+                          {image && (
+                            <div className="home-report-image">
+                              <img
+                                src={image}
+                                alt={report.title || "Photo du signalement"}
+                                onError={(event) => {
+                                  event.currentTarget.style.display = "none";
+                                }}
+                              />
+                            </div>
+                          )}
 
-                        <h3>{report.title || "Signalement sans titre"}</h3>
+                          <div className="home-report-info">
+                            <span
+                              className={`home-report-status status-${getStatusClass(
+                                report.status
+                              )}`}
+                            >
+                              {report.status || "Signalé"}
+                            </span>
 
-                        <p className="home-report-address">
-                          📍 {report.address || "Localisation non précisée"}
-                        </p>
+                            <h3>
+                              {report.title || "Signalement sans titre"}
+                            </h3>
 
-                        <span className="home-report-date">
-                          {report.createdAt || ""}
-                        </span>
-                      </div>
+                            <p className="home-report-address">
+                              📍{" "}
+                              {report.address ||
+                                report.neighborhood ||
+                                "Localisation non précisée"}
+                            </p>
 
-                      <span className="home-report-chevron">›</span>
-                    </Link>
-                  ))}
-                </div>
+                            <span className="home-report-date">
+                              {report.createdAt
+                                ? new Date(report.createdAt).toLocaleDateString(
+                                    "fr-FR"
+                                  )
+                                : ""}
+                            </span>
+                          </div>
+
+                          <span className="home-report-chevron">›</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+
+                  {allReports.length > REPORTS_PER_PAGE && (
+                    <button
+                      type="button"
+                      className="home-show-more-button"
+                      onClick={
+                        allReportsVisible
+                          ? handleShowLess
+                          : handleShowMore
+                      }
+                    >
+                      {allReportsVisible
+                        ? "Afficher moins"
+                        : "Afficher plus"}
+                    </button>
+                  )}
+                </>
               )}
             </section>
+
           </main>
 
-          {/* Navigation mobile partagée */}
           <BottomNavbar />
         </div>
       </div>

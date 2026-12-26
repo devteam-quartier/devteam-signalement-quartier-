@@ -8,13 +8,13 @@ import Home from "./pages/Home";
 import Map from "./pages/Map";
 import CreateReport from "./pages/CreateReport";
 import MyReports from "./pages/MyReports";
-import Dashboard from "./pages/Dashboard";
 import Notifications from "./pages/Notifications";
 import ReportDetails from "./pages/ReportDetails";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
-// Pages temporaires pour les autres rôles
+import Profile from "./pages/Profile";
+
 function PageRole({ role }) {
   return (
     <main style={{ padding: "40px", textAlign: "center" }}>
@@ -29,124 +29,128 @@ function PageRole({ role }) {
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        {/* Pages publiques */}
-        <Route path="/" element={<Navigate to="/visitor" replace />} />
-        <Route path="/visitor" element={<Visitor />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/map" element={<Map />} />
+      <div className="app-shell">
+        <Routes>
 
-        {/* Espace citoyen protégé */}
-        <Route
-          path="/home"
-          element={
-            <ProtectedRoute allowedRoles={["CITOYEN"]}>
-              <Home />
-            </ProtectedRoute>
-          }
-        />
+          {/* Pages publiques */}
+          <Route path="/" element={<Navigate to="/visitor" replace />} />
+          <Route path="/visitor" element={<Visitor />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/map" element={<Map />} />
 
-        <Route
-          path="/reports/new"
-          element={
-            <ProtectedRoute allowedRoles={["CITOYEN"]}>
-              <CreateReport />
-            </ProtectedRoute>
-          }
-        />
+          {/* Espace citoyen */}
+          <Route
+            path="/home"
+            element={
+              <ProtectedRoute allowedRoles={["CITOYEN"]}>
+                <Home />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/create-report"
-          element={
-            <ProtectedRoute allowedRoles={["CITOYEN"]}>
-              <CreateReport />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/reports/new"
+            element={
+              <ProtectedRoute allowedRoles={["CITOYEN"]}>
+                <CreateReport />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/my-reports"
-          element={
-            <ProtectedRoute allowedRoles={["CITOYEN"]}>
-              <MyReports />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/create-report"
+            element={
+              <ProtectedRoute allowedRoles={["CITOYEN"]}>
+                <CreateReport />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute allowedRoles={["CITOYEN"]}>
-              <Dashboard />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/my-reports"
+            element={
+              <ProtectedRoute allowedRoles={["CITOYEN"]}>
+                <MyReports />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/reports/:id"
-          element={
-            <ProtectedRoute allowedRoles={["CITOYEN"]}>
-              <ReportDetails />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/reports/:id"
+            element={
+              <ProtectedRoute allowedRoles={["CITOYEN"]}>
+                <ReportDetails />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/notifications"
-          element={
-            <ProtectedRoute allowedRoles={["CITOYEN"]}>
-              <Notifications />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/notifications"
+            element={
+              <ProtectedRoute allowedRoles={["CITOYEN"]}>
+                <Notifications />
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Espace modérateur */}
-        <Route
-          path="/moderateur"
-          element={
-            <ProtectedRoute allowedRoles={["MODERATEUR"]}>
-              <PageRole role="modérateur" />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute allowedRoles={["CITOYEN"]}>
+                <Profile />
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Espace agent technique */}
-        <Route
-          path="/agent-technique"
-          element={
-            <ProtectedRoute allowedRoles={["AGENT_TECHNIQUE"]}>
-              <PageRole role="agent technique" />
-            </ProtectedRoute>
-          }
-        />
+          {/* Espace modérateur */}
+          <Route
+            path="/moderateur"
+            element={
+              <ProtectedRoute allowedRoles={["MODERATEUR"]}>
+                <PageRole role="modérateur" />
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Espace responsable */}
-        <Route
-          path="/responsable"
-          element={
-            <ProtectedRoute allowedRoles={["RESPONSABLE"]}>
-              <PageRole role="responsable" />
-            </ProtectedRoute>
-          }
-        />
+          {/* Espace agent technique */}
+          <Route
+            path="/agent-technique"
+            element={
+              <ProtectedRoute allowedRoles={["AGENT_TECHNIQUE"]}>
+                <PageRole role="agent technique" />
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Espace administrateur */}
-        <Route
-          path="/administrateur"
-          element={
-            <ProtectedRoute allowedRoles={["ADMINISTRATEUR"]}>
-              <PageRole role="administrateur" />
-            </ProtectedRoute>
-          }
-        />
+          {/* Espace responsable */}
+          <Route
+            path="/responsable"
+            element={
+              <ProtectedRoute allowedRoles={["RESPONSABLE"]}>
+                <PageRole role="responsable" />
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Route inconnue */}
-        <Route
-          path="*"
-          element={<Navigate to="/visitor" replace />}
-        />
-      </Routes>
+          {/* Espace administrateur */}
+          <Route
+            path="/administrateur"
+            element={
+              <ProtectedRoute allowedRoles={["ADMINISTRATEUR"]}>
+                <PageRole role="administrateur" />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Route inconnue */}
+          <Route
+            path="*"
+            element={<Navigate to="/visitor" replace />}
+          />
+
+        </Routes>
+      </div>
     </BrowserRouter>
   );
 }

@@ -1,111 +1,172 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import api from "../services/api";
 import "./Notifications.css";
 
-function getNotifications() {
-  try {
-    const reports = JSON.parse(
-      localStorage.getItem("monQuartierReports") || "[]"
-    );
+function formatDate(date) {
+  if (!date) return "";
 
-    if (!Array.isArray(reports)) return [];
+  const parsedDate = new Date(date);
 
-    return reports
-      .map((report) => {
-        const status = report.status || "Signalé";
-        const normalizedStatus = status.toLowerCase();
+  if (Number.isNaN(parsedDate.getTime())) return "";
 
-        let message;
-
-        switch (normalizedStatus) {
-          case "validé":
-          case "valide":
-            message = "Votre signalement a été validé.";
-            break;
-
-          case "pris en charge":
-            message =
-              "Votre signalement a été pris en charge par les services concernés.";
-            break;
-
-          case "en cours":
-            message =
-              "Les services concernés travaillent sur votre signalement.";
-            break;
-
-          case "résolu":
-          case "resolu":
-            message =
-              "Bonne nouvelle ! Votre signalement a été résolu.";
-            break;
-
-          case "rejeté":
-          case "rejete":
-            message = "Votre signalement a été rejeté.";
-            break;
-
-          default:
-            message = "Votre signalement a bien été enregistré.";
-        }
-
-        return {
-          id: `${report.id}-${status}`,
-          reportId: report.id,
-          title: report.title || "Signalement sans titre",
-          message,
-          status,
-          date: report.updatedAt || report.createdAt || "",
-        };
-      })
-      .sort((a, b) => b.id.localeCompare(a.id));
-  } catch (error) {
-    console.error("Erreur de chargement des notifications :", error);
-    return [];
-  }
-}
-
-function getReadNotifications() {
-  try {
-    const read = JSON.parse(
-      localStorage.getItem("monQuartierReadNotifications") || "[]"
-    );
-
-    return Array.isArray(read) ? read : [];
-  } catch (error) {
-    console.error("Erreur de lecture des notifications lues :", error);
-    return [];
-  }
+  return parsedDate.toLocaleString("fr-FR", {
+    dateStyle: "short",
+    timeStyle: "short",
+  });
 }
 
 function Notifications() {
-  const [notifications] = useState(getNotifications);
-  const [readNotifications, setReadNotifications] = useState(
-    getReadNotifications
-  );
+  const [notifications, setNotifications] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [actionEnCours, setActionEnCours] = useState(null);
 
-  const unreadCount = notifications.filter(
-    (notification) => !readNotifications.includes(notification.id)
-  ).length;
+  // Charger les notifications du citoyen connecté
+  const chargerNotifications = async () => {
+    try {
+      setError("");
 
-  const markAsRead = (id) => {
-    const updated = [...new Set([...readNotifications, id])];
+      const response = await api.get("/notifications");
 
-    setReadNotifications(updated);
+      setNotifications(response.data.notifications || []);
+    } catch (err) {
+      console.error("Erreur de chargement des notifications :", err);
 
-    localStorage.setItem(
-      "monQuartierReadNotifications",
-      JSON.stringify(updated)
-    );
+      setError(
+        err.response?.data?.message ||
+        "Impossible de charger les notifications."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const markAllAsRead = () => {
-    const allIds = notifications.map((notification) => notification.id);
+  useEffect(() => {
+    chargerNotifications();
+  }, []);
 
-    setReadNotifications(allIds);
+  const notificationsNonLues = notifications.filter(
+    (notification) => !notification.lu
+  );
 
-    localStorage.setItem(
-      "monQuartierReadNotifications",
-      JSON.stringify(allIds)
+  const notificationsLues = notifications.filter(
+    (notification) => notification.lu
+  );
+
+  const unreadCount = notificationsNonLues.length;
+
+  // Marquer une notification comme lue
+  const markAsRead = async (id) => {
+    try {
+      setActionEnCours(id);
+
+      await api.patch(`/notifications/${id}/lue`);
+
+      setNotifications((previous) =>
+        previous.map((notification) =>
+          notification.id_notification === id
+            ? { ...notification, lu: true }
+            : notification
+        )
+      );
+    } catch (err) {
+      console.error("Erreur lors du marquage :", err);
+
+      setError(
+        err.response?.data?.message ||
+        "Impossible de marquer cette notification comme lue."
+      );
+    } finally {
+      setActionEnCours(null);
+    }
+  };
+
+  // Marquer toutes les notifications comme lues
+  const markAllAsRead = async () => {
+    try {
+      setActionEnCours("all");
+
+      await api.patch("/notifications/lire-tout");
+
+      setNotifications((previous) =>
+        previous.map((notification) => ({
+          ...notification,
+          lu: true,
+        }))
+      );
+    } catch (err) {
+      console.error("Erreur lors du marquage global :", err);
+
+      setError(
+        err.response?.data?.message ||
+        "Impossible de marquer toutes les notifications comme lues."
+      );
+    } finally {
+      setActionEnCours(null);
+    }
+  };
+
+  const afficherNotification = (notification) => {
+    const isRead = notification.lu;
+
+    return (
+      <article
+        key={notification.id_notification}
+        className={`notification-card ${isRead ? "notification-read" : "notification-unread"
+          }`}
+      >
+        <div className="notification-icon">
+          {notification.type_notification?.toLowerCase().includes("résolu")
+            ? "✓"
+            : "📋"}
+        </div>
+
+        <div className="notification-details">
+          <div className="notification-top">
+            <span className="notification-label">
+              {notification.type_notification || "Information"}
+            </span>
+
+            {!isRead && (
+              <span className="notification-dot"></span>
+            )}
+          </div>
+
+          <h3>
+            {notification.titre_signalement ||
+              "Notification concernant votre signalement"}
+          </h3>
+
+          <p>{notification.message}</p>
+
+          <span className="notification-date">
+            {formatDate(notification.date_envoi)}
+          </span>
+
+          <div className="notification-actions">
+            {notification.id_signalement && (
+              <Link to={`/reports/${notification.id_signalement}`}>
+                Voir le signalement →
+              </Link>
+            )}
+
+            {!isRead && (
+              <button
+                onClick={() =>
+                  markAsRead(notification.id_notification)
+                }
+                disabled={actionEnCours !== null}
+              >
+                {actionEnCours === notification.id_notification
+                  ? "En cours..."
+                  : "Marquer comme lu"}
+              </button>
+            )}
+          </div>
+        </div>
+      </article>
     );
   };
 
@@ -118,9 +179,8 @@ function Notifications() {
         </div>
 
         <div className="notifications-page">
-          {/* En-tête */}
           <header className="notifications-header">
-            <Link to="/" className="notifications-back">
+            <Link to="/home" className="notifications-back">
               ‹
             </Link>
 
@@ -130,7 +190,6 @@ function Notifications() {
             </div>
           </header>
 
-          {/* Résumé */}
           <section className="notifications-summary">
             <div>
               <span className="notifications-summary-icon">🔔</span>
@@ -141,102 +200,73 @@ function Notifications() {
             </div>
 
             {unreadCount > 0 && (
-              <button onClick={markAllAsRead}>
+              <button
+                onClick={markAllAsRead}
+                disabled={actionEnCours !== null}
+              >
                 Tout marquer comme lu
               </button>
             )}
           </section>
 
-          {/* Liste */}
           <main className="notifications-content">
-            <div className="notifications-section-title">
-              <h2>Récentes</h2>
-              <span>{notifications.length} notifications</span>
-            </div>
-
-            {notifications.length === 0 ? (
+            {error && (
               <div className="notifications-empty">
-                <span>🔔</span>
-                <h3>Aucune notification</h3>
-                <p>
-                  Vous recevrez ici les informations concernant
-                  vos signalements.
-                </p>
+                <p>{error}</p>
+                <button onClick={chargerNotifications}>
+                  Réessayer
+                </button>
+              </div>
+            )}
 
-                <Link to="/create-report">
-                  Créer un signalement
-                </Link>
+            {loading ? (
+              <div className="notifications-empty">
+                <p>Chargement des notifications...</p>
               </div>
             ) : (
-              <div className="notifications-list">
-                {notifications.map((notification) => {
-                  const isRead = readNotifications.includes(
-                    notification.id
-                  );
+              <>
+                <div className="notifications-section-title">
+                  <h2>Non lues</h2>
+                  <span>{notificationsNonLues.length}</span>
+                </div>
 
-                  const isResolved =
-                    notification.status.toLowerCase() === "résolu" ||
-                    notification.status.toLowerCase() === "resolu";
+                {notificationsNonLues.length === 0 ? (
+                  <div className="notifications-empty">
+                    <span>🔔</span>
+                    <h3>Aucune notification non lue</h3>
+                    <p>
+                      Vous êtes à jour concernant vos signalements.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="notifications-list">
+                    {notificationsNonLues.map(afficherNotification)}
+                  </div>
+                )}
 
-                  return (
-                    <article
-                      key={notification.id}
-                      className={`notification-card ${
-                        isRead
-                          ? "notification-read"
-                          : "notification-unread"
-                      }`}
-                    >
-                      <div className="notification-icon">
-                        {isResolved ? "✓" : "📋"}
-                      </div>
+                <div
+                  className="notifications-section-title"
+                  style={{ marginTop: "22px" }}
+                >
+                  <h2>Lues</h2>
+                  <span>{notificationsLues.length}</span>
+                </div>
 
-                      <div className="notification-details">
-                        <div className="notification-top">
-                          <span className="notification-label">
-                            {notification.status}
-                          </span>
-
-                          {!isRead && (
-                            <span className="notification-dot"></span>
-                          )}
-                        </div>
-
-                        <h3>{notification.title}</h3>
-
-                        <p>{notification.message}</p>
-
-                        <span className="notification-date">
-                          {notification.date}
-                        </span>
-
-                        <div className="notification-actions">
-                          <Link
-                            to={`/reports/${notification.reportId}`}
-                            onClick={() => markAsRead(notification.id)}
-                          >
-                            Voir le signalement →
-                          </Link>
-
-                          {!isRead && (
-                            <button
-                              onClick={() => markAsRead(notification.id)}
-                            >
-                              Marquer comme lu
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
+                {notificationsLues.length === 0 ? (
+                  <div className="notifications-empty">
+                    <p>Aucune notification lue pour le moment.</p>
+                  </div>
+                ) : (
+                  <div className="notifications-list">
+                    {notificationsLues.map(afficherNotification)}
+                  </div>
+                )}
+              </>
             )}
           </main>
 
-          {/* Navigation */}
           <nav className="notifications-navigation">
-            <Link to="/" className="notifications-nav-item">
+            <Link to="/home" className="notifications-nav-item">
               <span>⌂</span>
               <small>Accueil</small>
             </Link>
@@ -257,6 +287,11 @@ function Notifications() {
             <Link to="/my-reports" className="notifications-nav-item">
               <span>▤</span>
               <small>Mes rapports</small>
+            </Link>
+
+            <Link to="/profile" className="notifications-nav-item">
+              <span>👤</span>
+              <small>Profil</small>
             </Link>
           </nav>
         </div>

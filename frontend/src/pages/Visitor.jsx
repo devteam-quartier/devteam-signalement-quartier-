@@ -1,82 +1,12 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Brand from "../components/Brand";
 import NeighborhoodMap from "../components/NeighborhoodMap";
 import Login from "./Login";
 import Register from "./Register";
+import api from "../services/api";
 import "./Visitor.css";
 
-// Données temporaires des signalements
-const reports = [
-  {
-    id: 1,
-    title: "Nid-de-poule rue Didouche Mourad",
-    category: "Voirie",
-    status: "En cours",
-    location: "Centre-ville, El Khroub",
-    date: "Il y a 2 h",
-    description:
-      "Un nid-de-poule important est présent sur la chaussée et représente un problème pour les automobilistes.",
-    image: "/images/quartier.jpg",
-  },
-  {
-    id: 2,
-    title: "Éclairage public en panne",
-    category: "Éclairage",
-    status: "Signalé",
-    location: "Rue des Écoles, El Khroub",
-    date: "Hier",
-    description:
-      "Plusieurs lampadaires ne fonctionnent plus dans cette rue. Le secteur est mal éclairé pendant la nuit.",
-    image: "/images/quartier.jpg",
-  },
-  {
-    id: 3,
-    title: "Accumulation de déchets",
-    category: "Déchets",
-    status: "Pris en charge",
-    location: "Quartier Centre, El Khroub",
-    date: "Il y a 2 jours",
-    description:
-      "Des déchets se sont accumulés près des poubelles. Une intervention a été prise en charge.",
-    image: "/images/quartier.jpg",
-  },
-  {
-    id: 4,
-    title: "Fuite d'eau sur la chaussée",
-    category: "Eau",
-    status: "Validé",
-    location: "Avenue principale, El Khroub",
-    date: "Il y a 3 jours",
-    description:
-      "Une fuite d'eau est constatée sur la chaussée. Le signalement a été validé.",
-    image: "/images/quartier.jpg",
-  },
-  {
-    id: 5,
-    title: "Trottoir endommagé",
-    category: "Voirie",
-    status: "Résolu",
-    location: "Rue des Jardins, El Khroub",
-    date: "Il y a 4 jours",
-    description:
-      "Le trottoir a été réparé après l'intervention des services concernés.",
-    image: "/images/quartier.jpg",
-  },
-  {
-    id: 6,
-    title: "Poubelles débordantes",
-    category: "Déchets",
-    status: "En cours",
-    location: "Quartier résidentiel, El Khroub",
-    date: "Il y a 5 jours",
-    description:
-      "Les poubelles sont pleines et nécessitent une intervention du service de nettoyage.",
-    image: "/images/quartier.jpg",
-  },
-];
-
-// Étapes du traitement d'un signalement
 const treatmentSteps = [
   "Signalé",
   "Validé",
@@ -85,43 +15,138 @@ const treatmentSteps = [
   "Résolu",
 ];
 
+const statusLabels = {
+  SIGNALE: "Signalé",
+  VALIDE: "Validé",
+  PRIS_EN_CHARGE: "Pris en charge",
+  EN_COURS: "En cours",
+  RESOLU: "Résolu",
+  REJETE: "Rejeté",
+};
+
+function getStatusLabel(status) {
+  return statusLabels[status] || status || "Non défini";
+}
+
+function getStatusClass(status) {
+  return getStatusLabel(status)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replaceAll(" ", "-");
+}
+
+function formatDate(date) {
+  if (!date) return "Date inconnue";
+
+  const createdAt = new Date(date);
+
+  if (Number.isNaN(createdAt.getTime())) {
+    return "Date inconnue";
+  }
+
+  const difference = Date.now() - createdAt.getTime();
+
+  if (difference < 0) {
+    return createdAt.toLocaleDateString("fr-FR");
+  }
+
+  const minutes = Math.floor(difference / 60000);
+  const hours = Math.floor(difference / 3600000);
+  const days = Math.floor(difference / 86400000);
+
+  if (minutes < 1) return "À l'instant";
+  if (minutes < 60) return `Il y a ${minutes} min`;
+  if (hours < 24) return `Il y a ${hours} h`;
+  if (days === 1) return "Hier";
+  if (days < 7) return `Il y a ${days} jours`;
+
+  return createdAt.toLocaleDateString("fr-FR");
+}
+
+function getReportImage(photo) {
+  if (!photo || typeof photo !== "string") return null;
+  if (photo.startsWith("http")) return photo;
+  return photo.startsWith("/") ? photo : `/${photo}`;
+}
+
+function getTreatmentIndex(status) {
+  const currentStatus = getStatusLabel(status)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  return treatmentSteps.findIndex((step) => {
+    const normalizedStep = step
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+
+    return normalizedStep === currentStatus;
+  });
+}
+
 function Visitor() {
-  // null : aucune fenêtre, "login" : connexion, "register" : inscription
   const [activeModal, setActiveModal] = useState(null);
-
   const [selectedReport, setSelectedReport] = useState(null);
+
+  const [reports, setReports] = useState([]);
   const [visibleReports, setVisibleReports] = useState(3);
-  const [commentText, setCommentText] = useState("");
 
-  // Données temporaires des commentaires
-  const comments = {};
+  const [loadingReports, setLoadingReports] = useState(true);
+  const [reportsError, setReportsError] = useState("");
 
-  // Ouvrir la connexion lorsqu'un visiteur veut soutenir
-  const handleSupport = () => {
-    setActiveModal("login");
-  };
+  useEffect(() => {
+    let active = true;
 
-  // Ouvrir la connexion lorsqu'un visiteur veut commenter
-  const handleComment = (e) => {
-    e.preventDefault();
-    setActiveModal("login");
-  };
+    const fetchReports = async () => {
+      try {
+        setLoadingReports(true);
+        setReportsError("");
 
-  // Fermer la fenêtre de détail
+        const response = await api.get("/signalements/carte");
+
+        if (!active) return;
+
+        setReports(Array.isArray(response.data) ? response.data : []);
+      } catch (error) {
+        console.error(
+          "Erreur récupération des signalements :",
+          error
+        );
+
+        if (active) {
+          setReportsError(
+            error.response?.data?.message ||
+              "Impossible de charger les signalements."
+          );
+        }
+      } finally {
+        if (active) setLoadingReports(false);
+      }
+    };
+
+    fetchReports();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const closeDetails = () => {
     setSelectedReport(null);
-    setCommentText("");
   };
 
-  // Fermer la fenêtre de connexion ou d'inscription
   const closeAuthModal = () => {
     setActiveModal(null);
   };
 
+  const displayedReports = reports.slice(0, visibleReports);
+
   return (
     <main className="visitor-page">
 
-      {/* En-tête */}
+      {/* EN-TÊTE */}
       <header className="visitor-header">
         <Brand compact />
 
@@ -134,7 +159,7 @@ function Visitor() {
         </button>
       </header>
 
-      {/* Présentation */}
+      {/* PRÉSENTATION */}
       <section className="visitor-welcome">
         <h1>Découvrez votre quartier !</h1>
 
@@ -149,255 +174,285 @@ function Visitor() {
           className="visitor-add-button"
           onClick={() => setActiveModal("login")}
         >
-          ＋ Ajouter un signalement
+          + Ajouter un signalement
         </button>
       </section>
 
-      {/* Carte des signalements */}
+      {/* CARTE */}
       <section className="visitor-section">
         <div className="visitor-section-heading">
           <h2>Les signalements autour de vous</h2>
-          <p>Découvrez les problèmes près de votre quartier</p>
+          <p>
+            Découvrez les problèmes près de votre quartier
+          </p>
         </div>
 
         <div className="visitor-map-container">
-          <NeighborhoodMap small />
+          <NeighborhoodMap />
         </div>
 
         <p className="visitor-map-caption">
-          ● Centre-ville · Signalements récents
+          Centre-ville · Signalements récents
         </p>
       </section>
 
-      {/* Liste des derniers signalements */}
+      {/* LISTE ET DÉTAILS */}
       <section className="visitor-section">
-        <div className="visitor-section-heading">
-          <h2>Les derniers signalements</h2>
-          <p>
-            Découvrez les problèmes récemment signalés dans le quartier
-          </p>
-        </div>
 
-        <div className="visitor-reports-list">
-          {reports.slice(0, visibleReports).map((report) => (
-            <article
-              key={report.id}
-              className="visitor-report-card"
-              onClick={() => setSelectedReport(report)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  setSelectedReport(report);
-                }
-              }}
-            >
-              <img
-                src={report.image}
-                alt={report.title}
-                className="visitor-report-image"
-              />
+        {selectedReport ? (
+          <div className="visitor-inline-detail">
 
-              <div className="visitor-report-info">
-                <span
-                  className={`visitor-status status-${report.status
-                    .toLowerCase()
-                    .replaceAll(" ", "-")}`}
-                >
-                  {report.status}
-                </span>
-
-                <h3>{report.title}</h3>
-                <p>{report.location}</p>
-
-                <span className="visitor-report-date">
-                  {report.date}
-                </span>
-
-                <span className="visitor-report-details-link">
-                  Voir le détail →
-                </span>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        {/* Boutons Afficher plus et Afficher moins */}
-        <div className="visitor-reports-actions">
-          {visibleReports < reports.length && (
-            <button
-              type="button"
-              className="visitor-see-more"
-              onClick={() =>
-                setVisibleReports((previous) =>
-                  Math.min(previous + 3, reports.length)
-                )
-              }
-            >
-              Afficher plus
-            </button>
-          )}
-
-          {visibleReports > 3 && (
-            <button
-              type="button"
-              className="visitor-see-less"
-              onClick={() => setVisibleReports(3)}
-            >
-              Afficher moins
-            </button>
-          )}
-        </div>
-
-        {visibleReports >= reports.length && (
-          <p className="visitor-all-reports">
-            Tous les signalements sont affichés.
-          </p>
-        )}
-      </section>
-
-      {/* Fenêtre de détail d'un signalement */}
-      {selectedReport && (
-        <div
-          className="report-modal-overlay"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              closeDetails();
-            }
-          }}
-        >
-          <div className="report-detail-modal">
-
-            <div className="report-modal-header">
+            {/* TITRE ET RETOUR */}
+            <div className="visitor-inline-detail-header">
               <h2>Détail du signalement</h2>
 
               <button
                 type="button"
-                className="report-modal-close"
+                className="visitor-inline-back"
                 onClick={closeDetails}
-                aria-label="Fermer"
               >
-                ×
+                ← Retour aux signalements
               </button>
             </div>
 
-            <img
-              src={selectedReport.image}
-              alt={selectedReport.title}
-              className="report-detail-image"
-            />
+            {/* PHOTO */}
+            {getReportImage(selectedReport.photo) && (
+              <img
+                src={getReportImage(selectedReport.photo)}
+                alt={selectedReport.title || "Photo du signalement"}
+                className="visitor-inline-image"
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                }}
+              />
+            )}
 
-            <div className="report-detail-content">
+            <div className="visitor-inline-content">
 
+              {/* STATUT */}
               <span
-                className={`visitor-status status-${selectedReport.status
-                  .toLowerCase()
-                  .replaceAll(" ", "-")}`}
+                className={`visitor-status status-${getStatusClass(
+                  selectedReport.status
+                )}`}
               >
-                {selectedReport.status}
+                {getStatusLabel(selectedReport.status)}
               </span>
 
-              <h3 className="report-detail-title">
-                {selectedReport.title}
-              </h3>
+              {/* TITRE */}
+              <h3>{selectedReport.title || "Sans titre"}</h3>
 
-              <p className="report-detail-category">
-                Catégorie : {selectedReport.category}
+              {/* CATÉGORIE */}
+              <p>
+                <strong>Catégorie :</strong>{" "}
+                {selectedReport.category || "Non précisée"}
               </p>
 
-              <div className="report-detail-location">
+              {/* LOCALISATION */}
+              <div>
                 <strong>Localisation</strong>
-                <p>📍 {selectedReport.location}</p>
+
+                <p>
+                  📍 Latitude :{" "}
+                  {selectedReport.latitude ??
+                    selectedReport.lat ??
+                    "Non précisée"}
+                  , Longitude :{" "}
+                  {selectedReport.longitude ??
+                    selectedReport.lng ??
+                    "Non précisée"}
+                </p>
+
+                <p>
+                  Quartier :{" "}
+                  {selectedReport.neighborhood || "Non précisé"}
+                </p>
               </div>
 
-              <div className="report-detail-description">
+              {/* DESCRIPTION */}
+              <div>
                 <strong>Description</strong>
-                <p>{selectedReport.description}</p>
+
+                <p>
+                  {selectedReport.description ||
+                    "Aucune description fournie."}
+                </p>
               </div>
 
-              <p className="report-detail-date">
-                Publié : {selectedReport.date}
+              {/* DATE DE PUBLICATION */}
+              <p>
+                <strong>Publié :</strong>{" "}
+                {formatDate(selectedReport.createdAt)}
               </p>
 
-              {/* Soutien : connexion obligatoire */}
-              <button
-                type="button"
-                className="report-support-button"
-                onClick={handleSupport}
-              >
-                ♡ Soutenir le signalement
-              </button>
-
-              {/* Suivi du traitement */}
-              <div className="report-tracking">
+              {/* SUIVI DU TRAITEMENT */}
+              <div className="visitor-inline-tracking">
                 <h3>Suivi du traitement</h3>
 
-                <div className="report-timeline">
-                  {treatmentSteps.map((step, index) => {
-                    const currentIndex = treatmentSteps.indexOf(
-                      selectedReport.status
-                    );
+                {treatmentSteps.map((step, index) => {
+                  const currentIndex = getTreatmentIndex(
+                    selectedReport.status
+                  );
 
-                    const completed = index <= currentIndex;
+                  const completed =
+                    currentIndex >= 0 && index <= currentIndex;
 
-                    return (
-                      <div
-                        key={step}
-                        className={`timeline-step ${
-                          completed ? "completed" : ""
-                        }`}
-                      >
-                        <div className="timeline-marker">
-                          {completed ? "✓" : index + 1}
-                        </div>
-
-                        <span>{step}</span>
+                  return (
+                    <div
+                      key={step}
+                      className={`visitor-detail-step ${
+                        completed ? "completed" : ""
+                      }`}
+                    >
+                      <div className="visitor-detail-marker">
+                        {completed ? "✓" : index + 1}
                       </div>
-                    );
-                  })}
-                </div>
-              </div>
 
-              {/* Commentaires : connexion obligatoire */}
-              <div className="report-comments">
-                <h3>Ajouter un commentaire</h3>
-
-                <form onSubmit={handleComment}>
-                  <textarea
-                    value={commentText}
-                    onChange={(e) => setCommentText(e.target.value)}
-                    placeholder="Connectez-vous pour écrire un commentaire..."
-                    rows="3"
-                    required
-                  />
-
-                  <button
-                    type="submit"
-                    className="comment-send-button"
-                  >
-                    Envoyer
-                  </button>
-                </form>
-
-                <div className="report-comments-list">
-                  {(comments[selectedReport.id] || []).map(
-                    (comment, index) => (
-                      <div className="report-comment" key={index}>
-                        <strong>Visiteur</strong>
-                        <p>{comment}</p>
-                      </div>
-                    )
-                  )}
-                </div>
+                      <span>{step}</span>
+                    </div>
+                  );
+                })}
               </div>
 
             </div>
           </div>
-        </div>
-      )}
+        ) : (
 
-      {/* Une seule fenêtre modale pour la connexion et l'inscription */}
+          /* LISTE DES SIGNALEMENTS */
+          <>
+            <div className="visitor-section-heading">
+              <h2>Les derniers signalements</h2>
+
+              <p>
+                Découvrez les problèmes récemment signalés dans le quartier
+              </p>
+            </div>
+
+            {loadingReports && (
+              <p className="visitor-all-reports">
+                Chargement des signalements...
+              </p>
+            )}
+
+            {!loadingReports && reportsError && (
+              <div className="visitor-all-reports">
+                <p>{reportsError}</p>
+
+                <button
+                  type="button"
+                  className="visitor-see-more"
+                  onClick={() => window.location.reload()}
+                >
+                  Réessayer
+                </button>
+              </div>
+            )}
+
+            {!loadingReports &&
+              !reportsError &&
+              reports.length === 0 && (
+                <p className="visitor-all-reports">
+                  Aucun signalement disponible pour le moment.
+                </p>
+              )}
+
+            {!loadingReports &&
+              !reportsError &&
+              reports.length > 0 && (
+                <>
+                  <div className="visitor-reports-list">
+                    {displayedReports.map((report) => (
+                      <article
+                        key={report.id}
+                        className="visitor-report-card"
+                        onClick={() => setSelectedReport(report)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setSelectedReport(report);
+                          }
+                        }}
+                      >
+                        {getReportImage(report.photo) && (
+                          <img
+                            src={getReportImage(report.photo)}
+                            alt={report.title || "Signalement"}
+                            className="visitor-report-image"
+                            onError={(e) => {
+                              e.currentTarget.style.display = "none";
+                            }}
+                          />
+                        )}
+
+                        <div className="visitor-report-info">
+                          <span
+                            className={`visitor-status status-${getStatusClass(
+                              report.status
+                            )}`}
+                          >
+                            {getStatusLabel(report.status)}
+                          </span>
+
+                          <h3>{report.title}</h3>
+
+                          <p>
+                            {report.address ||
+                              report.neighborhood ||
+                              "Localisation non précisée"}
+                          </p>
+
+                          <span className="visitor-report-date">
+                            {formatDate(report.createdAt)}
+                          </span>
+
+                          <span className="visitor-report-details-link">
+                            Voir le détail →
+                          </span>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+
+                  <div className="visitor-reports-actions">
+                    {visibleReports < reports.length && (
+                      <button
+                        type="button"
+                        className="visitor-see-more"
+                        onClick={() =>
+                          setVisibleReports((previous) =>
+                            Math.min(previous + 3, reports.length)
+                          )
+                        }
+                      >
+                        Afficher plus
+                      </button>
+                    )}
+
+                    {visibleReports > 3 && (
+                      <button
+                        type="button"
+                        className="visitor-see-less"
+                        onClick={() => setVisibleReports(3)}
+                      >
+                        Afficher moins
+                      </button>
+                    )}
+                  </div>
+
+                  {visibleReports >= reports.length && (
+                    <p className="visitor-all-reports">
+                      Tous les signalements sont affichés.
+                    </p>
+                  )}
+                </>
+              )}
+          </>
+        )}
+
+      </section>
+
+      {/* CONNEXION ET INSCRIPTION */}
       {activeModal && (
         <div
           className="visitor-login-modal"
@@ -408,7 +463,6 @@ function Visitor() {
           }}
         >
           <div className="visitor-login-content">
-
             <button
               type="button"
               className="visitor-login-close"
@@ -427,7 +481,6 @@ function Visitor() {
                 onLoginClick={() => setActiveModal("login")}
               />
             )}
-
           </div>
         </div>
       )}

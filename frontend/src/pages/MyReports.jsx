@@ -1,135 +1,264 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import api from "../services/api";
 import "./MyReports.css";
 import BottomNavbar from "../components/BottomNavbar";
 
-const STORAGE_KEY = "monQuartierReports";
+function formatDate(date) {
+  if (!date) return "Date inconnue";
+
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "Date inconnue";
+  }
+
+  return parsedDate.toLocaleDateString("fr-FR", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function formatStatus(status) {
+  const statuses = {
+    SIGNALE: "Signalé",
+    VALIDE: "Validé",
+    PRIS_EN_CHARGE: "Pris en charge",
+    EN_COURS: "En cours",
+    RESOLU: "Résolu",
+    REJETE: "Rejeté",
+  };
+
+  const normalized = String(status || "")
+    .toUpperCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replaceAll(" ", "_");
+
+  return statuses[normalized] || status || "Statut inconnu";
+}
+
+function getReportImage(photo) {
+  if (!photo) return null;
+
+  if (photo.startsWith("http://") || photo.startsWith("https://")) {
+    return photo;
+  }
+
+  return photo.startsWith("/") ? photo : `/${photo}`;
+}
 
 function MyReports() {
-  const [reports] = useState(() => {
-    try {
-      const storedReports = localStorage.getItem(STORAGE_KEY);
-      const parsedReports = JSON.parse(storedReports || "[]");
+  const navigate = useNavigate();
 
-      return Array.isArray(parsedReports) ? parsedReports : [];
-    } catch (error) {
-      console.error("Erreur de lecture des signalements :", error);
-      return [];
-    }
-  });
+  const [reports, setReports] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadReports = async () => {
+      try {
+        const token = sessionStorage.getItem("token");
+
+        if (!token) {
+          navigate("/login", { replace: true });
+          return;
+        }
+
+        const response = await api.get(
+          "/signalements/mes-signalements",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        if (!cancelled) {
+          setReports(
+            Array.isArray(response.data) ? response.data : []
+          );
+        }
+      } catch (error) {
+        console.error("Erreur de récupération de mes signalements :", error);
+
+        if (error.response?.status === 401) {
+          sessionStorage.removeItem("token");
+          sessionStorage.removeItem("user");
+
+          if (!cancelled) {
+            navigate("/login", { replace: true });
+          }
+
+          return;
+        }
+
+        if (!cancelled) {
+          setErrorMessage(
+            error.response?.data?.message ||
+              "Impossible de charger vos signalements."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadReports();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate]);
 
   return (
     <div className="my-reports-phone-preview">
       <div className="my-reports-phone-screen">
-        {/* Barre de statut du téléphone */}
+
         <div className="my-reports-status-bar">
           <span>14:37</span>
-          <span>● ▮▮ Wi-Fi 87%</span>
+          <span>Wi-Fi 87%</span>
         </div>
 
         <div className="my-reports-page">
-          {/* En-tête */}
+
           <header className="my-reports-header">
-            <Link to="/" className="my-reports-back">
-              ← Accueil
+            <Link to="/home" className="my-reports-back">
+              ← Retour à l'accueil
             </Link>
 
             <h1>Mes signalements</h1>
 
             <p>
-              Retrouvez ici les problèmes que vous avez
-              signalés dans votre quartier.
+              Retrouvez les problèmes que vous avez signalés
+              et suivez leur évolution.
             </p>
           </header>
 
-          {/* Contenu défilant */}
           <main className="my-reports-content">
-            {reports.length === 0 ? (
+
+            {loading ? (
               <div className="empty-reports">
-                <div className="empty-reports-icon">📍</div>
+                <p>Chargement de vos signalements...</p>
+              </div>
+            ) : errorMessage ? (
+              <div className="empty-reports">
+                <p>{errorMessage}</p>
+              </div>
+            ) : reports.length === 0 ? (
+              <div className="empty-reports">
+                <span className="empty-reports-icon">📄</span>
 
                 <h2>Aucun signalement</h2>
 
                 <p>
-                  Vous n'avez pas encore signalé de problème
-                  dans votre quartier.
+                  Vous n'avez pas encore créé de signalement.
                 </p>
 
                 <Link
                   to="/create-report"
                   className="new-report-button"
                 >
-                  + Signaler un problème
+                  Créer mon premier signalement
                 </Link>
               </div>
             ) : (
-              <div className="my-reports-list">
-                {reports.map((report) => (
-                  <Link
-                    to={`/reports/${report.id}`}
-                    className="report-card-link"
-                    key={report.id}
-                  >
-                    <article className="report-card">
-                      {report.photo ? (
-                        <img
-                          src={report.photo}
-                          alt="Photo du problème"
-                          className="report-card-image"
-                        />
-                      ) : (
-                        <div className="report-card-placeholder">
-                          📍
-                        </div>
-                      )}
+              <>
+                <div className="my-reports-list">
+                  {reports.map((report) => {
+                    const image = getReportImage(report.photo);
 
-                      <div className="report-card-content">
-                        <span className="report-category">
-                          {(report.category || "AUTRE").replaceAll("_", " ")}
-                        </span>
+                    return (
+                      <Link
+                        to={`/reports/${report.id}`}
+                        state={{ from: "/my-reports" }}
+                        className="report-card-link"
+                        key={report.id}
+                      >
+                        <article className="report-card">
 
-                        <h2>{report.title || "Signalement"}</h2>
+                          {image && (
+                            <img
+                              src={image}
+                              alt={report.title || "Photo du signalement"}
+                              className="report-card-image"
+                              onError={(event) => {
+                                event.currentTarget.style.display = "none";
+                              }}
+                            />
+                          )}
 
-                        <p className="report-card-description">
-                          {report.description ||
-                            "Aucune description disponible."}
-                        </p>
+                          <div className="report-card-content">
 
-                        <div className="report-card-location">
-                          📍 {report.address || "Localisation non précisée"}
-                        </div>
+                            {report.category && (
+                              <span className="report-category">
+                                {report.category}
+                              </span>
+                            )}
 
-                        <div className="report-card-footer">
-                          <span className="report-card-status">
-                            {report.status || "Signalé"}
-                          </span>
+                            <h2>
+                              {report.title || "Signalement sans titre"}
+                            </h2>
 
-                          <small>
-                            {report.createdAt || "Date inconnue"}
-                          </small>
-                        </div>
+                            {report.description && (
+                              <p className="report-card-description">
+                                {report.description}
+                              </p>
+                            )}
 
-                        <div className="report-card-details-link">
-                          Voir les détails
-                          <span>→</span>
-                        </div>
-                      </div>
-                    </article>
-                  </Link>
-                ))}
-              </div>
+                            <div className="report-card-location">
+                              📍{" "}
+                              {report.address ||
+                                report.neighborhood ||
+                                "Localisation non précisée"}
+                            </div>
+
+                            {report.neighborhood && (
+                              <div className="report-card-location">
+                                Quartier : {report.neighborhood}
+                              </div>
+                            )}
+
+                            <div className="report-card-footer">
+                              <span className="report-card-status">
+                                {formatStatus(report.status)}
+                              </span>
+
+                              <small>
+                                {formatDate(report.createdAt)}
+                              </small>
+                            </div>
+
+                            <div className="report-card-details-link">
+                              Voir les détails
+                              <span>→</span>
+                            </div>
+
+                          </div>
+                        </article>
+                      </Link>
+                    );
+                  })}
+                </div>
+
+                <Link
+                  to="/create-report"
+                  className="my-reports-add-button"
+                >
+                  ＋ Signaler un problème
+                </Link>
+              </>
             )}
 
-            <Link
-              to="/create-report"
-              className="my-reports-add-button"
-            >
-              + Nouveau signalement
-            </Link>
           </main>
 
-          {/* Navigation inférieure */}
           <BottomNavbar />
+
         </div>
       </div>
     </div>

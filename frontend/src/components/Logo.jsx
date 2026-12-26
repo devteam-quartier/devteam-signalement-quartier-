@@ -1,6 +1,4 @@
 
-import { Link } from "react-router-dom";
-
 function Logo() {
   return (
     <>
@@ -11,6 +9,7 @@ function Logo() {
           gap: 10px;
           text-decoration: none;
           color: #1e293b;
+          cursor: default;
         }
 
         .app-logo-icon {
@@ -47,7 +46,7 @@ function Logo() {
         }
       `}</style>
 
-      <Link to="/" className="app-logo">
+      <div className="app-logo">
         <span className="app-logo-icon">📍</span>
 
         <div className="app-logo-text">
@@ -56,7 +55,7 @@ function Logo() {
           </strong>
           <small>Espace citoyen</small>
         </div>
-      </Link>
+      </div>
     </>
   );
 }

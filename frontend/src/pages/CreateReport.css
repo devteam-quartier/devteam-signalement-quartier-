@@ -428,3 +428,56 @@
     padding: 0 22px 24px;
   }
 }
+
+
+/* Recherche de ville */
+.search-location-button {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  border: none;
+  border-radius: 9px;
+  background: var(--primary-blue);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.search-location-button:hover {
+  background: var(--hover-blue);
+}
+
+.search-location-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Carte Leaflet */
+.report-map-container {
+  width: 100%;
+  height: 280px;
+  margin-top: 15px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: #E2E8F0;
+}
+
+.report-map {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* Contrôles et marqueurs Leaflet */
+.report-map .leaflet-control-container {
+  font-family: Arial, sans-serif;
+}
+
+@media (max-width: 480px) {
+  .report-map-container {
+    height: 260px;
+  }
+}
