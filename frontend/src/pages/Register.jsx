@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Brand from "../components/Brand";
 import "./Register.css";
+import api from "../services/api";
 
 function Register({ onLoginClick }) {
   const navigate = useNavigate();
@@ -95,6 +96,7 @@ function Register({ onLoginClick }) {
     });
   };
 
+
   // Envoyer les informations au backend
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -132,25 +134,13 @@ function Register({ onLoginClick }) {
         formData.append("photo_profil", photoFile);
       }
 
-      const response = await fetch(
-        "http://localhost:5000/api/auth/register",
-        {
-          method: "POST",
-          body: formData
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        setFormError(data.message || "Erreur lors de l'inscription.");
-        return;
-      }
+      await api.post("/auth/register", formData);
 
       setSuccess(true);
 
-    } catch {
+    } catch (error) {
       setFormError(
+        error.response?.data?.message ||
         "Impossible de contacter le serveur. Vérifiez que le backend fonctionne."
       );
     } finally {
