@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import api from "../services/api";
+import BoutonDenoncer from "../components/BoutonDenoncer";
 import "./Visitor.css";
 import "./ReportDetails.css";
 
@@ -326,6 +327,8 @@ export default function ReportDetails() {
                   Publié : {formatDate(report.createdAt)}
                 </p>
 
+                <BoutonDenoncer type="signalement" idContenu={report.id} />
+
                 {/* Soutenir le signalement */}
                 <div className="report-support-section">
                   <button
@@ -451,6 +454,7 @@ export default function ReportDetails() {
                           </div>
 
                           <p>{comment.contenu}</p>
+                          <BoutonDenoncer type="commentaire" idContenu={comment.id} />
                         </div>
                       ))
                     )}

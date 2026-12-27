@@ -616,7 +616,7 @@ exports.getMapReports = async (req, res) => {
         ON s.id_signalement = l.id_signalement
       LEFT JOIN quartier q
         ON l.id_quartier = q.id_quartier
-      WHERE s.statut <> 'REJETE'
+      WHERE s.statut NOT IN ('SIGNALE', 'REJETE')
       ORDER BY s.date_creation DESC`
     );
 
@@ -677,8 +677,8 @@ exports.getPublicReport = async (req, res) => {
       LEFT JOIN quartier q
         ON l.id_quartier = q.id_quartier
       WHERE s.id_signalement = $1
-        AND s.statut <> 'REJETE'`,
-      [id]
+        AND (s.statut NOT IN ('SIGNALE', 'REJETE') OR s.id_utilisateur = $2)`,
+      [id, req.utilisateur.id_utilisateur]
     );
 
     if (result.rows.length === 0) {

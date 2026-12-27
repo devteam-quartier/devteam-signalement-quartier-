@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import CompteurNonLues from "../components/CompteurNonLues";
+import { libelle } from "../components/moderation/formats";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api";
 import Logo from "../components/Logo";
@@ -44,6 +46,14 @@ function Home() {
   const [loadingAll, setLoadingAll] = useState(true);
   const [errorAll, setErrorAll] = useState("");
 
+  const [tick, setTick] = useState(0);
+
+  // Actualise l'accueil : un signalement validé apparaît sans recharger la page
+  useEffect(() => {
+    const timer = setInterval(() => setTick((value) => value + 1), 15000);
+    return () => clearInterval(timer);
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -62,6 +72,7 @@ function Home() {
           setAllReports(
             Array.isArray(response.data) ? response.data : []
           );
+          setErrorAll("");
         }
       } catch (error) {
         console.error("Erreur de chargement des signalements publics :", error);
@@ -109,7 +120,7 @@ function Home() {
     return () => {
       cancelled = true;
     };
-  }, [navigate]);
+  }, [navigate, tick]);
 
   const resolvedReports = myReports.filter((report) =>
     isResolved(report.status)
@@ -150,6 +161,7 @@ function Home() {
               title="Notifications"
             >
               🔔
+              <CompteurNonLues chemin="/notifications" />
             </Link>
           </header>
 
@@ -286,7 +298,7 @@ function Home() {
                                 report.status
                               )}`}
                             >
-                              {report.status || "Signalé"}
+                              {libelle(report.status) || "Signalé"}
                             </span>
 
                             <h3>

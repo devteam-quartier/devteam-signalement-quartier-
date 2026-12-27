@@ -6,6 +6,10 @@ const pool = require("../config/db");
 const authRoutes = require("./authRoutes");
 const reportRoutes = require("./reportRoutes");
 const notificationRoutes = require("./notificationRoutes");
+const moderationRoutes = require("./moderationRoutes");
+const verifierToken = require("../middlewares/authMiddleware");
+const compteActif = require("../middlewares/compteActifMiddleware");
+const { denoncer } = require("../controllers/contenuController");
 
 // Vérifier l'API et la connexion à PostgreSQL
 router.get("/health", async (req, res) => {
@@ -38,5 +42,11 @@ router.use("/signalements", reportRoutes);
 
 // Routes des notifications
 router.use("/notifications", notificationRoutes);
+
+// Espace modérateur
+router.use("/moderation", moderationRoutes);
+
+// Dénonciation d'un contenu par un citoyen
+router.post("/denonciations", verifierToken, compteActif, denoncer);
 
 module.exports = router;
