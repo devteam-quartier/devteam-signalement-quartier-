@@ -16,7 +16,11 @@ export default function Notifications() {
       setErreur(e.response?.data?.message || "Notifications indisponibles.");
     }
   };
-  useEffect(() => { charger(); }, []);
+    useEffect(() => {
+    listerNotifications()
+      .then(setListe)
+      .catch((e) => setErreur(e.response?.data?.message || "Notifications indisponibles."));
+  }, []);
   const nonLues = liste.filter((n) => !n.lu).length;
 
   const ouvrir = async (n) => {
