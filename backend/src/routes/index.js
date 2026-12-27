@@ -1,4 +1,3 @@
-
 const express = require("express");
 const router = express.Router();
 const pool = require("../config/db");
@@ -6,8 +5,9 @@ const pool = require("../config/db");
 const authRoutes = require("./authRoutes");
 const reportRoutes = require("./reportRoutes");
 const notificationRoutes = require("./notificationRoutes");
+const responsableRoutes = require("./responsableRoutes");
 
-// Vérifier l'API et la connexion à PostgreSQL
+// Health check API + PostgreSQL
 router.get("/health", async (req, res) => {
   try {
     const result = await pool.query(
@@ -38,5 +38,8 @@ router.use("/signalements", reportRoutes);
 
 // Routes des notifications
 router.use("/notifications", notificationRoutes);
+
+// Routes de l'espace Responsable
+router.use("/responsable", responsableRoutes);
 
 module.exports = router;

@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Login from "./pages/Login";
@@ -10,10 +9,18 @@ import CreateReport from "./pages/CreateReport";
 import MyReports from "./pages/MyReports";
 import Notifications from "./pages/Notifications";
 import ReportDetails from "./pages/ReportDetails";
+import Profile from "./pages/Profile";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
-import Profile from "./pages/Profile";
+// Espace Responsable
+import ResponsableLayout from "./layouts/ResponsableLayout";
+import Dashboard from "./pages/responsable/Dashboard";
+import Demandes from "./pages/responsable/Demandes";
+import Affectation from "./pages/responsable/Affectation";
+import Suivi from "./pages/responsable/Suivi";
+import Statistiques from "./pages/responsable/Statistiques";
+import Detail from "./pages/responsable/Detail";
 
 function PageRole({ role }) {
   return (
@@ -103,6 +110,23 @@ function App() {
             }
           />
 
+          {/* Espace Responsable */}
+          <Route
+            path="/responsable"
+            element={
+              <ProtectedRoute allowedRoles={["RESPONSABLE"]}>
+                <ResponsableLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<Dashboard />} />
+            <Route path="demandes" element={<Demandes />} />
+            <Route path="demandes/:id" element={<Affectation />} />
+            <Route path="signalements/:id" element={<Detail />} />
+            <Route path="suivi" element={<Suivi />} />
+            <Route path="statistiques" element={<Statistiques />} />
+          </Route>
+
           {/* Espace modérateur */}
           <Route
             path="/moderateur"
@@ -119,16 +143,6 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={["AGENT_TECHNIQUE"]}>
                 <PageRole role="agent technique" />
-              </ProtectedRoute>
-            }
-          />
-
-          {/* Espace responsable */}
-          <Route
-            path="/responsable"
-            element={
-              <ProtectedRoute allowedRoles={["RESPONSABLE"]}>
-                <PageRole role="responsable" />
               </ProtectedRoute>
             }
           />
