@@ -6,12 +6,9 @@ const pool = require("../config/db");
 const authRoutes = require("./authRoutes");
 const reportRoutes = require("./reportRoutes");
 const notificationRoutes = require("./notificationRoutes");
-const moderationRoutes = require("./moderationRoutes");
-const verifierToken = require("../middlewares/authMiddleware");
-const compteActif = require("../middlewares/compteActifMiddleware");
-const { denoncer } = require("../controllers/contenuController");
+const responsableRoutes = require("./responsableRoutes");
 
-// Vérifier l'API et la connexion à PostgreSQL
+// Health check API + PostgreSQL
 router.get("/health", async (req, res) => {
   try {
     const result = await pool.query(
@@ -43,10 +40,7 @@ router.use("/signalements", reportRoutes);
 // Routes des notifications
 router.use("/notifications", notificationRoutes);
 
-// Espace modérateur
-router.use("/moderation", moderationRoutes);
-
-// Dénonciation d'un contenu par un citoyen
-router.post("/denonciations", verifierToken, compteActif, denoncer);
+// Routes de l'espace Responsable
+router.use("/responsable", responsableRoutes);
 
 module.exports = router;
