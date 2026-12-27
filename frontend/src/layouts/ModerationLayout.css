@@ -1,0 +1,145 @@
+/* Même palette que la connexion et l'accueil */
+.mod-app {
+  --bleu: #2563eb; --marine: #1e3a8a; --clair: #eff6ff; --bord: #e2e8f0;
+  --fond: #f8fafc; --texte: #1e293b; --gris: #64748b;
+  --vert: #15803d; --rouge: #b91c1c; --orange: #c2410c;
+  width: 100%; max-width: none; margin: 0; min-height: 100vh; display: flex;
+  background: var(--fond); color: var(--texte); text-align: left; font-size: 14px;
+}
+/* L'espace modérateur est une interface bureau : on retire le cadre smartphone de App.css */
+body:has(.mod-app) { padding: 0; background: #f8fafc; }
+.app-shell:has(.mod-app) { width: 100%; max-width: none; height: auto; min-height: 100vh; margin: 0; padding: 0;
+  border: 0; border-radius: 0; box-shadow: none; overflow: visible; transform: none; isolation: auto; }
+.app-shell:has(.mod-app)::before, .app-shell:has(.mod-app)::after { display: none; }
+.mod-app .mod-table, .mod-app .mod-menu { scrollbar-width: thin; }
+.mod-app h1, .mod-app h2, .mod-app h3, .mod-app p { margin: 0; }
+.mod-app :focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+
+.mod-menu { width: 244px; flex-shrink: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 14px; padding: 18px 12px; background: #fff; border-right: 1px solid var(--bord); }
+.mod-marque { padding: 0 8px; }
+.mod-marque small { display: block; margin: 2px 0 0 52px; color: var(--gris); font-size: 11px; }
+.mod-menu nav { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.mod-menu nav a, .mod-menu > button { display: flex; align-items: center; gap: 11px; padding: 9px 12px; border: 0;
+  border-radius: 11px; background: none; color: #475569; text-decoration: none; font-weight: 500; cursor: pointer; }
+.mod-menu nav a:hover, .mod-menu > button:hover { background: var(--clair); color: var(--marine); }
+.mod-menu nav a.active { background: var(--bleu); color: #fff; }
+
+.mod-zone { flex: 1; min-width: 0; }
+.mod-barre { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px;
+  padding: 12px 28px; background: #fff; border-bottom: 1px solid var(--bord); }
+.mod-barre form { flex: 1; }
+.mod-app input[type="search"], .mod-app select, .mod-app textarea { border: 1px solid var(--bord); border-radius: 10px;
+  padding: 9px 12px; background: #fff; color: var(--texte); font: inherit; }
+.mod-barre input { width: 100%; max-width: 420px; background: var(--fond) !important; }
+.mod-cloche { position: relative; color: var(--marine); display: flex; }
+.mod-compte { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+.mod-compte img, .mod-compte span, .mod-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover;
+  display: inline-grid; place-items: center; background: #dbeafe; color: var(--marine); font-weight: 700; flex-shrink: 0; }
+.mod-burger, .mod-ombre { display: none; }
+.mod-contenu { padding: 28px; max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+
+.mod-entete { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.mod-entete h1 { font-size: 26px; color: var(--marine); letter-spacing: -0.02em; }
+.mod-entete p { color: var(--gris); margin-top: 4px; }
+.mod-bandeau { padding: 26px; border-radius: 20px; border: 1px solid #dbeafe;
+  background: linear-gradient(90deg, #fff 45%, rgba(255,255,255,.35)), url("/images/quartier.jpg") right center / cover; }
+
+.mod-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.mod-stat { display: flex; align-items: center; gap: 14px; padding: 16px; background: #fff;
+  border: 1px solid var(--bord); border-radius: 16px; }
+.mod-stat > span { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center;
+  background: var(--clair); color: var(--bleu); }
+.mod-stat.orange > span { background: #ffedd5; color: var(--orange); }
+.mod-stat.vert > span { background: #dcfce7; color: var(--vert); }
+.mod-stat.rouge > span { background: #fee2e2; color: var(--rouge); }
+.mod-stat strong { display: block; font-size: 24px; line-height: 1.1; }
+.mod-stat small { color: var(--gris); }
+
+.mod-carte { background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 18px;
+  display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.mod-carte h2 { font-size: 16px; }
+.mod-carte.urgent { border-left: 4px solid #f97316; }
+.mod-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.mod-large { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.mod-pile { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.mod-ligne { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+.mod-ligne:last-child { border-bottom: 0; }
+.mod-ligne > div { flex: 1; min-width: 0; }
+.mod-app small, .mod-doux { color: var(--gris); }
+
+.mod-filtres { display: flex; gap: 10px; flex-wrap: wrap; }
+.mod-filtres input { flex: 1; min-width: 220px; }
+.mod-table { overflow-x: auto; background: #fff; border: 1px solid var(--bord); border-radius: 16px; }
+.mod-table table { width: 100%; border-collapse: collapse; }
+.mod-table th { text-align: left; font-weight: 600; font-size: 12px; color: var(--gris); background: var(--fond); }
+.mod-table th, .mod-table td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+.mod-table tr.urgent td:first-child { box-shadow: inset 4px 0 #f97316; }
+.mod-table tr.choisi { background: var(--clair); }
+.mod-mini { width: 56px; height: 44px; border-radius: 9px; object-fit: cover; background: var(--clair);
+  display: grid; place-items: center; color: #93c5fd; flex-shrink: 0; }
+
+.mod-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  white-space: nowrap; background: #f1f5f9; color: #475569; }
+.mod-badge.VALIDE, .mod-badge.PUBLIE { background: #dbeafe; color: #1d4ed8; }
+.mod-badge.PRIS_EN_CHARGE { background: #ede9fe; color: #6d28d9; }
+.mod-badge.EN_COURS, .mod-badge.MASQUE, .mod-badge.SURVEILLE { background: #fef3c7; color: #b45309; }
+.mod-badge.RESOLU, .mod-badge.ACTIF { background: #dcfce7; color: #166534; }
+.mod-badge.REJETE, .mod-badge.SUPPRIME, .mod-badge.DESACTIVE, .mod-badge.ABUSIF, .mod-badge.LIMITE { background: #fee2e2; color: var(--rouge); }
+.mod-badge.SIGNALE, .mod-badge.A_VERIFIER, .mod-badge.EN_ATTENTE { background: #ffedd5; color: var(--orange); }
+
+.mod-actions { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; }
+.mod-actions.fin { justify-content: flex-end; }
+.mod-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 15px;
+  border: 1px solid var(--bord); border-radius: 10px; background: #fff; color: var(--texte);
+  font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.mod-btn:hover { border-color: #93c5fd; }
+.mod-btn.principal { background: var(--bleu); border-color: var(--bleu); color: #fff; }
+.mod-btn.succes { background: var(--vert); border-color: var(--vert); color: #fff; }
+.mod-btn.danger { background: var(--rouge); border-color: var(--rouge); color: #fff; }
+.mod-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.mod-voile { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; padding: 16px; background: rgba(15,23,42,.5); }
+.mod-fenetre { width: min(520px, 100%); max-height: 90vh; overflow-y: auto; background: #fff; border-radius: 18px;
+  padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.mod-fenetre-tete { display: flex; justify-content: space-between; align-items: center; }
+.mod-fenetre-tete h2 { font-size: 18px; color: var(--marine); }
+.mod-fermer { border: 0; background: none; font-size: 24px; cursor: pointer; color: var(--gris); }
+.mod-champ { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.mod-champ textarea { resize: vertical; font-weight: 400 !important; }
+.mod-champ small { align-self: flex-end; font-weight: 400; }
+.mod-case { display: flex; gap: 8px; align-items: center; }
+.mod-message { padding: 11px 14px; border-radius: 11px; background: var(--clair); color: var(--marine); line-height: 1.5; }
+.mod-message.erreur { background: #fee2e2; color: var(--rouge); }
+.mod-toast { position: fixed; right: 24px; bottom: 24px; z-index: 1200; padding: 13px 18px; border-radius: 12px;
+  background: #166534; color: #fff; font-weight: 600; box-shadow: 0 10px 30px rgba(15,23,42,.2); }
+.mod-vide { padding: 36px; text-align: center; color: var(--gris); }
+
+.mod-grande { width: 100%; max-height: 420px; object-fit: contain; background: #0f172a; border-radius: 12px; cursor: zoom-in; }
+.mod-zoom { width: 100%; max-height: 75vh; object-fit: contain; }
+.mod-plan { height: 260px; border-radius: 12px; z-index: 0; }
+.mod-barres { display: grid; grid-template-columns: 130px 1fr 32px; gap: 8px; align-items: center; }
+.mod-barres i { display: block; height: 10px; border-radius: 9px; background: var(--bleu); }
+.mod-colonnes { display: flex; align-items: flex-end; gap: 4px; height: 110px; }
+.mod-colonnes i { flex: 1; min-height: 3px; border-radius: 4px 4px 0 0; background: var(--bleu); }
+.mod-app mark { background: #fee2e2; color: var(--rouge); font-weight: 700; border-radius: 4px; padding: 0 3px; }
+.mod-onglets { display: flex; gap: 8px; flex-wrap: wrap; }
+.mod-onglets button.actif { background: var(--bleu); border-color: var(--bleu); color: #fff; }
+.mod-point { width: 9px; height: 9px; border-radius: 50%; background: var(--bleu); flex-shrink: 0; }
+
+@media (max-width: 1000px) { .mod-duo, .mod-large { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) {
+  .mod-menu { position: fixed; z-index: 1001; left: 0; transform: translateX(-100%); visibility: hidden; transition: transform .2s; }
+  .mod-menu.ouvert { transform: none; visibility: visible; }
+  .mod-ombre { display: block; position: fixed; inset: 0; z-index: 1000; background: rgba(15,23,42,.4); }
+  .mod-burger { display: flex; border: 0; background: none; cursor: pointer; }
+  .mod-barre { padding: 10px 14px; }
+  .mod-barre input { min-width: 0; }
+  .mod-compte b { display: none; }
+  .mod-contenu { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .mod-menu { transition: none; } }
+@media (max-width: 600px) {
+  .mod-ligne { flex-wrap: wrap; }
+  .mod-ligne > div { flex-basis: calc(100% - 70px); }
+}
