@@ -1,13 +1,14 @@
 
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
+import api from "../services/api";
 
 const routesParRole = {
   CITOYEN: "/home",
   MODERATEUR: "/moderateur",
   AGENT_TECHNIQUE: "/agent-technique",
   RESPONSABLE: "/responsable",
-  ADMINISTRATEUR: "/administrateur"
+  ADMINISTRATEUR: "/administrateur",
 };
 
 function ProtectedRoute({ allowedRoles, children }) {
@@ -21,46 +22,46 @@ function ProtectedRoute({ allowedRoles, children }) {
       const token = sessionStorage.getItem("token");
 
       if (!token) {
-        setStatus("unauthenticated");
+        if (actif) setStatus("unauthenticated");
         return;
       }
 
       try {
-        const response = await fetch(
-          "http://localhost:5000/api/auth/me",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`
-            }
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          if (response.status === 401 || response.status === 403) {
-            sessionStorage.removeItem("token");
-            sessionStorage.removeItem("utilisateur");
-            if (actif) setStatus("unauthenticated");
-          } else {
-            if (actif) setStatus("error");
-          }
-          return;
-        }
+        const response = await api.get("/auth/me", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
         if (!actif) return;
 
-        setUtilisateur(data.utilisateur);
+        const utilisateurConnecte = response.data.utilisateur;
+
+        if (!utilisateurConnecte?.nom_role) {
+          throw new Error("Informations utilisateur invalides.");
+        }
+
+        setUtilisateur(utilisateurConnecte);
 
         sessionStorage.setItem(
           "utilisateur",
-          JSON.stringify(data.utilisateur)
+          JSON.stringify(utilisateurConnecte)
         );
 
         setStatus("authenticated");
+      } catch (error) {
+        if (!actif) return;
 
-      } catch {
-        if (actif) setStatus("error");
+        if (
+          error.response?.status === 401 ||
+          error.response?.status === 403
+        ) {
+          sessionStorage.removeItem("token");
+          sessionStorage.removeItem("utilisateur");
+          setStatus("unauthenticated");
+        } else {
+          setStatus("error");
+        }
       }
     };
 
@@ -79,7 +80,9 @@ function ProtectedRoute({ allowedRoles, children }) {
     return (
       <main style={{ padding: "40px", textAlign: "center" }}>
         <h2>Impossible de vérifier votre session</h2>
-        <p>Vérifiez que le serveur fonctionne, puis actualisez la page.</p>
+        <p>
+          Vérifiez que le serveur fonctionne, puis actualisez la page.
+        </p>
       </main>
     );
   }

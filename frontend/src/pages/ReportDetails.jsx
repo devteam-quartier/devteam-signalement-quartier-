@@ -1,295 +1,467 @@
 
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import api from "../services/api";
+import "./Visitor.css";
 import "./ReportDetails.css";
 
-const STORAGE_KEY = "monQuartierReports";
-
-const steps = [
-  "Signalé",
-  "Validé",
-  "Pris en charge",
-  "En cours",
-  "Résolu",
+const treatmentSteps = [
+  { value: "SIGNALE", label: "Signalé" },
+  { value: "VALIDE", label: "Validé" },
+  { value: "PRIS_EN_CHARGE", label: "Pris en charge" },
+  { value: "EN_COURS", label: "En cours" },
+  { value: "RESOLU", label: "Résolu" }
 ];
 
-function readReports() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-  } catch {
-    return [];
+function formatStatus(status) {
+  const found = treatmentSteps.find((step) => step.value === status);
+  return found?.label || status || "Statut inconnu";
+}
+
+function formatDate(date) {
+  if (!date) return "Date inconnue";
+
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "Date inconnue";
   }
+
+  return parsedDate.toLocaleDateString("fr-FR", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric"
+  });
+}
+
+function formatDateTime(date) {
+  if (!date) return "";
+
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "";
+  }
+
+  return parsedDate.toLocaleString("fr-FR", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
 }
 
 export default function ReportDetails() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Page depuis laquelle le détail a été ouvert
+  const returnTo =
+    location.state?.from ||
+    "/my-reports";
 
   const [report, setReport] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const [comments, setComments] = useState([]);
   const [commentText, setCommentText] = useState("");
+  const [commentsLoading, setCommentsLoading] = useState(false);
+  const [commentSending, setCommentSending] = useState(false);
+  const [commentError, setCommentError] = useState("");
+  const [commentSuccess, setCommentSuccess] = useState("");
+
+  const [supportCount, setSupportCount] = useState(0);
+  const [supported, setSupported] = useState(false);
+  const [supportLoading, setSupportLoading] = useState(false);
+  const [supportError, setSupportError] = useState("");
+
+  const getHeaders = () => ({
+    headers: {
+      Authorization: `Bearer ${sessionStorage.getItem("token")}`
+    }
+  });
 
   useEffect(() => {
-    const reports = readReports();
+    let cancelled = false;
 
-    const selected = reports.find(
-      (item) => String(item.id) === String(id)
-    );
+    async function loadReport() {
+      try {
+        const token = sessionStorage.getItem("token");
 
-    setReport(selected || null);
-  }, [id]);
+        if (!token) {
+          navigate("/login", { replace: true });
+          return;
+        }
 
-  function updateReport(updatedReport) {
-    const reports = readReports().map((item) =>
-      String(item.id) === String(id) ? updatedReport : item
-    );
+        const response = await api.get(
+          `/signalements/${id}`,
+          getHeaders()
+        );
 
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
-    setReport(updatedReport);
-  }
+        if (cancelled) return;
 
-  function toggleSupport() {
-    if (!report) return;
+        setReport(response.data);
+        setCommentsLoading(true);
 
-    const supports = report.supports || [];
-    const userKey = "local-user";
-    const alreadySupported = supports.includes(userKey);
+        const [commentsResult, supportResult] = await Promise.allSettled([
+          api.get(`/signalements/${id}/commentaires`, getHeaders()),
+          api.get(`/signalements/${id}/soutien`, getHeaders())
+        ]);
 
-    updateReport({
-      ...report,
-      supports: alreadySupported
-        ? supports.filter((key) => key !== userKey)
-        : [...supports, userKey],
-    });
-  }
+        if (cancelled) return;
 
-  function submitComment(event) {
+        if (commentsResult.status === "fulfilled") {
+          setComments(
+            Array.isArray(commentsResult.value.data)
+              ? commentsResult.value.data
+              : []
+          );
+        } else {
+          setCommentError("Impossible de charger les commentaires.");
+        }
+
+        if (supportResult.status === "fulfilled") {
+          setSupportCount(supportResult.value.data.nombre || 0);
+          setSupported(supportResult.value.data.soutenu === true);
+        } else {
+          setSupportError("Impossible de charger les soutiens.");
+        }
+
+      } catch (error) {
+        if (cancelled) return;
+
+        if (error.response?.status === 401) {
+          sessionStorage.removeItem("token");
+          //sessionStorage.removeItem("utilisateur");
+          sessionStorage.removeItem("user");
+          navigate("/login", { replace: true });
+          return;
+        }
+
+        setErrorMessage(
+          error.response?.data?.message ||
+          "Impossible de charger ce signalement."
+        );
+
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+          setCommentsLoading(false);
+        }
+      }
+    }
+
+    loadReport();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, navigate]);
+
+  // Fermer et revenir à la page d'origine
+  const closeDetails = () => {
+    navigate(returnTo, { replace: true });
+  };
+
+  const handleSupport = async () => {
+    if (supportLoading) return;
+
+    setSupportLoading(true);
+    setSupportError("");
+
+    try {
+      const response = await api.post(
+        `/signalements/${id}/soutien`,
+        {},
+        getHeaders()
+      );
+
+      setSupported(response.data.soutenu === true);
+      setSupportCount(response.data.nombre || 0);
+    } catch (error) {
+      setSupportError(
+        error.response?.data?.message ||
+        "Impossible de modifier votre soutien."
+      );
+    } finally {
+      setSupportLoading(false);
+    }
+  };
+
+  const handleCommentSubmit = async (event) => {
     event.preventDefault();
 
-    const text = commentText.trim();
+    const contenu = commentText.trim();
 
-    if (!text || !report) return;
+    if (!contenu || commentSending) return;
 
-    const comment = {
-      id: Date.now(),
-      author: "Utilisateur",
-      text,
-      createdAt: new Date().toISOString(),
-    };
+    setCommentSending(true);
+    setCommentError("");
+    setCommentSuccess("");
 
-    updateReport({
-      ...report,
-      comments: [...(report.comments || []), comment],
-    });
+    try {
+      const response = await api.post(
+        `/signalements/${id}/commentaires`,
+        { contenu },
+        getHeaders()
+      );
 
-    setCommentText("");
-  }
+      if (response.data.commentaire) {
+        setComments((previous) => [
+          ...previous,
+          response.data.commentaire
+        ]);
+      }
 
-  const currentStep = report
-    ? steps.indexOf(report.status || "Signalé")
-    : 0;
+      setCommentText("");
+      setCommentSuccess("Votre commentaire a été publié.");
+    } catch (error) {
+      setCommentError(
+        error.response?.data?.message ||
+        "Impossible d'envoyer votre commentaire."
+      );
+    } finally {
+      setCommentSending(false);
+    }
+  };
 
-  const supported = report
-    ? (report.supports || []).includes("local-user")
-    : false;
+  const currentIndex = report
+    ? treatmentSteps.findIndex(
+        (step) => step.value === report.status
+      )
+    : -1;
+
+  const statusLabel = report
+    ? formatStatus(report.status)
+    : "";
+
+  const statusClass = report
+    ? `status-${statusLabel.toLowerCase().replaceAll(" ", "-")}`
+    : "";
 
   return (
-    <div className="details-phone-preview">
-      <div className="details-phone-screen">
+    <main className="visitor-page report-details-page">
+      <div
+        className="report-modal-overlay"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) {
+            closeDetails();
+          }
+        }}
+      >
+        <div className="report-detail-modal">
 
-        {/* Barre de statut */}
-        <div className="details-status-bar">
-          <span>14:37</span>
-          <span>● ▮▮ Wi-Fi 87%</span>
-        </div>
+          <div className="report-modal-header">
+            <h2>Détail du signalement</h2>
 
-        <div className="details-page">
+            <button
+              type="button"
+              className="report-modal-close"
+              onClick={closeDetails}
+              aria-label="Fermer"
+            >
+              ×
+            </button>
+          </div>
 
-          {/* En-tête */}
-          <header className="details-header">
-            <Link to="/my-reports" className="details-back-link">
-              ‹
-            </Link>
+          {loading ? (
+            <div className="report-detail-content">
+              <p>Chargement du signalement...</p>
+            </div>
+          ) : !report ? (
+            <div className="report-detail-content">
+              <h3>Signalement introuvable</h3>
+              <p>
+                {errorMessage ||
+                  "Ce signalement n'existe pas ou a été supprimé."}
+              </p>
+            </div>
+          ) : (
+            <>
+              {report.photo && (
+                <img
+                  src={report.photo}
+                  alt={report.title}
+                  className="report-detail-image"
+                />
+              )}
 
-            <h1>Détail du signalement</h1>
-          </header>
+              <div className="report-detail-content">
 
-          {/* Contenu défilant */}
-          <main className="details-content">
-            {!report ? (
-              <div className="details-empty-state">
-                <span>📍</span>
-                <h2>Signalement introuvable</h2>
-                <p>
-                  Ce signalement n’existe pas ou a été supprimé.
-                </p>
-
-                <Link to="/my-reports" className="details-return-button">
-                  Retour à mes signalements
-                </Link>
-              </div>
-            ) : (
-              <>
-                {report.photo && (
-                  <img
-                    className="details-photo"
-                    src={report.photo}
-                    alt={report.title}
-                  />
-                )}
-
-                <span className="details-status-badge">
-                  {report.status || "Signalé"}
+                <span className={`visitor-status ${statusClass}`}>
+                  {statusLabel}
                 </span>
 
-                <h2 className="details-title">
+                <h3 className="report-detail-title">
                   {report.title}
-                </h2>
+                </h3>
 
-                <p className="details-address">
-                  📍 {report.address || "Localisation non précisée"}
+                <p className="report-detail-category">
+                  Catégorie : {report.category || "Non précisée"}
                 </p>
 
-                <p className="details-date">
-                  Publié le{" "}
-                  {report.createdAt
-                    ? report.createdAt
-                    : "—"}
-                </p>
+                <div className="report-detail-location">
+                  <strong>Localisation</strong>
+                  <p>
+                    📍 {report.address || "Localisation non précisée"}
+                  </p>
 
-                {/* Description */}
-                <section className="details-section">
-                  <h3>Description</h3>
+                  {report.neighborhood && (
+                    <p>Quartier : {report.neighborhood}</p>
+                  )}
+                </div>
 
-                  <p className="details-description">
+                <div className="report-detail-description">
+                  <strong>Description</strong>
+                  <p>
                     {report.description ||
                       "Aucune description fournie."}
                   </p>
-                </section>
+                </div>
 
-                {/* Soutien */}
-                <section className="details-section support-section">
-                  <h3>Soutenir ce signalement</h3>
+                <p className="report-detail-date">
+                  Publié : {formatDate(report.createdAt)}
+                </p>
 
-                  <p>
-                    Aidez à attirer l’attention sur ce problème
-                    dans votre quartier.
-                  </p>
-
+                {/* Soutenir le signalement */}
+                <div className="report-support-section">
                   <button
                     type="button"
-                    className={`support-button ${
+                    className={`report-support-button ${
                       supported ? "supported" : ""
                     }`}
-                    onClick={toggleSupport}
+                    onClick={handleSupport}
+                    disabled={supportLoading}
                   >
-                    {supported
-                      ? "✓ Vous soutenez ce signalement"
-                      : "♡ Moi aussi, je suis concerné"}
-
-                    <span>
-                      {report.supports?.length || 0}
-                    </span>
+                    {supportLoading
+                      ? "Enregistrement..."
+                      : supported
+                        ? "♥ Retirer mon soutien"
+                        : "♡ Soutenir le signalement"}
                   </button>
-                </section>
+
+                  <p className="report-support-count">
+                    {supportCount} soutien{supportCount > 1 ? "s" : ""}
+                  </p>
+
+                  {supportError && (
+                    <p className="report-feedback error">
+                      {supportError}
+                    </p>
+                  )}
+                </div>
 
                 {/* Suivi du traitement */}
-                <section className="details-section">
+                <div className="report-tracking">
                   <h3>Suivi du traitement</h3>
 
-                  <div className="status-timeline">
-                    {steps.map((step, index) => (
-                      <div
-                        key={step}
-                        className={`timeline-step ${
-                          currentStep >= index ? "completed" : ""
-                        }`}
-                      >
-                        <div className="timeline-marker">
-                          {currentStep >= index
-                            ? "✓"
-                            : index + 1}
-                        </div>
+                  {report.status === "REJETE" ? (
+                    <p>Ce signalement a été rejeté.</p>
+                  ) : (
+                    <div className="report-timeline">
+                      {treatmentSteps.map((step, index) => {
+                        const completed = index <= currentIndex;
 
-                        <span>{step}</span>
-                      </div>
-                    ))}
-                  </div>
-                </section>
+                        return (
+                          <div
+                            key={step.value}
+                            className={`timeline-step ${
+                              completed ? "completed" : ""
+                            }`}
+                          >
+                            <div className="timeline-marker">
+                              {completed ? "✓" : index + 1}
+                            </div>
+
+                            <span>{step.label}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
 
                 {/* Commentaires */}
-                <section className="details-section comments-section">
-                  <h3>
-                    Commentaires ({report.comments?.length || 0})
-                  </h3>
+                <div className="report-comments">
+                  <h3>Commentaires ({comments.length})</h3>
 
-                  {(report.comments || []).map((comment) => (
-                    <div className="comment-card" key={comment.id}>
-                      <div className="comment-heading">
-                        <strong>{comment.author}</strong>
-
-                        <span>
-                          {comment.createdAt
-                            ? new Date(
-                                comment.createdAt
-                              ).toLocaleDateString("fr-FR")
-                            : ""}
-                        </span>
-                      </div>
-
-                      <p>{comment.text}</p>
-                    </div>
-                  ))}
-
-                  <form
-                    onSubmit={submitComment}
-                    className="comment-form"
-                  >
+                  <form onSubmit={handleCommentSubmit}>
                     <textarea
                       value={commentText}
                       onChange={(event) =>
                         setCommentText(event.target.value)
                       }
-                      placeholder="Ajouter un commentaire..."
+                      placeholder="Écrivez votre commentaire..."
                       rows={3}
+                      maxLength={1000}
+                      required
                     />
 
-                    <button
-                      type="submit"
-                      disabled={!commentText.trim()}
-                    >
-                      Envoyer
-                    </button>
+                    <div className="comment-form-footer">
+                      <span>
+                        {commentText.length}/1000 caractères
+                      </span>
+
+                      <button
+                        type="submit"
+                        className="comment-send-button"
+                        disabled={
+                          commentSending || !commentText.trim()
+                        }
+                      >
+                        {commentSending ? "Envoi..." : "Envoyer"}
+                      </button>
+                    </div>
                   </form>
-                </section>
-              </>
-            )}
-          </main>
 
-          {/* Navigation inférieure */}
-          <nav className="details-bottom-nav">
-            <Link to="/" className="details-nav-item">
-              <span>⌂</span>
-              <small>Accueil</small>
-            </Link>
+                  {commentError && (
+                    <p className="report-feedback error">
+                      {commentError}
+                    </p>
+                  )}
 
-            <Link
-              to="/create-report"
-              className="details-nav-item"
-            >
-              <span>＋</span>
-              <small>Signaler</small>
-            </Link>
+                  {commentSuccess && (
+                    <p className="report-feedback success">
+                      {commentSuccess}
+                    </p>
+                  )}
 
-            <Link
-              to="/my-reports"
-              className="details-nav-item active"
-            >
-              <span>▤</span>
-              <small>Mes signalements</small>
-            </Link>
-          </nav>
+                  <div className="report-comments-list">
+                    {commentsLoading ? (
+                      <p>Chargement des commentaires...</p>
+                    ) : comments.length === 0 ? (
+                      <p className="no-comments">
+                        Aucun commentaire pour le moment.
+                        Soyez le premier à commenter !
+                      </p>
+                    ) : (
+                      comments.map((comment) => (
+                        <div
+                          className="report-comment"
+                          key={comment.id}
+                        >
+                          <div className="comment-header">
+                            <strong>{comment.auteur}</strong>
+                            <span>
+                              {formatDateTime(comment.date)}
+                            </span>
+                          </div>
 
+                          <p>{comment.contenu}</p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+              </div>
+            </>
+          )}
         </div>
       </div>
-    </div>
+    </main>
   );
 }

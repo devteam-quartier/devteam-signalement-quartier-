@@ -1,184 +1,286 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
 
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-}
+/* =========================================
+   SIMULATION D'UN SMARTPHONE SUR ORDINATEUR
+========================================= */
 
-.hero {
-  position: relative;
-
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
+@media (min-width: 600px) {
+  html,
+  body,
+  #root {
+    min-height: 100%;
   }
 
-  .base {
-    width: 170px;
+  body {
+    background: #eef2f7;
+    padding: 20px 0;
+  }
+
+  .app-shell {
     position: relative;
-    z-index: 0;
+    width: min(390px, calc(100% - 30px));
+    height: min(820px, calc(100vh - 40px));
+    min-height: 600px;
+    margin: 0 auto;
+    border: 8px solid #1e293b;
+    border-radius: 42px;
+    background: #fff;
+    overflow-x: hidden;
+    overflow-y: auto;
+    box-shadow:
+      0 15px 40px rgba(15, 23, 42, 0.20),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+    padding-top: 30px;
   }
 
-  .framework,
-  .vite {
+  .app-shell::before {
+    content: "14:37";
     position: absolute;
+    top: 9px;
+    left: 22px;
+    z-index: 100;
+    font-size: 11px;
+    font-weight: 700;
+    color: #1e293b;
   }
 
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
+  .app-shell::after {
+    content: "Wi-Fi 87%";
+    position: absolute;
+    top: 9px;
+    right: 22px;
+    z-index: 100;
+    font-size: 11px;
+    font-weight: 700;
+    color: #1e293b;
   }
 
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
+  .bottom-nav,
+  .bottom-navbar {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: none;
   }
 }
 
-#center {
+/* =========================================
+   SUR UN VRAI TÉLÉPHONE
+========================================= */
+
+@media (max-width: 599px) {
+  body {
+    padding: 0;
+    background: #fff;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding-top: 0;
+  }
+
+  .app-shell::before,
+  .app-shell::after {
+    display: none;
+  }
+}
+
+/* =========================================
+   FENÊTRES FLOTTANTES DANS LE SMARTPHONE
+========================================= */
+
+@media (min-width: 600px) {
+  .app-shell {
+    position: relative;
+    transform: translateZ(0);
+    isolation: isolate;
+  }
+
+  .login-modal-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .login-modal-overlay .login-card {
+    max-height: calc(100% - 30px);
+  }
+
+  .visitor-login-modal {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .visitor-login-content {
+    max-height: calc(100% - 20px);
+  }
+
+  .report-modal-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .report-detail-modal {
+    max-height: calc(100% - 30px);
+  }
+
+  .report-details-page {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+  }
+
+  .report-details-page .report-modal-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .report-details-page .report-detail-modal {
+    max-height: calc(100% - 40px);
+  }
+}
+
+/* =========================================
+   MASQUER LA BARRE DE DÉFILEMENT
+========================================= */
+
+@media (min-width: 600px) {
+  .app-shell {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .app-shell::-webkit-scrollbar {
+    display: none;
+    width: 0;
+  }
+}
+
+/* =========================================
+   ESPACE CITOYEN : UN SEUL CADRE TÉLÉPHONE
+   Le cadre principal est celui de .app-shell
+========================================= */
+
+/* Cadres extérieurs des pages */
+
+.app-shell .home-phone-preview,
+.app-shell .dashboard-phone-preview,
+.app-shell .report-phone-preview,
+.app-shell .map-phone-preview,
+.app-shell .my-reports-phone-preview,
+.app-shell .notifications-phone-preview,
+.app-shell .profile-phone-preview {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
   display: flex;
-  flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  background: transparent !important;
+  box-sizing: border-box !important;
 }
 
-#next-steps {
-  display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
+/* Cadres intérieurs des pages */
 
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
-  }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
-  }
+.app-shell .home-phone-screen,
+.app-shell .dashboard-phone-screen,
+.app-shell .report-phone-screen,
+.app-shell .map-phone-screen,
+.app-shell .my-reports-phone-screen,
+.app-shell .notifications-phone-screen,
+.app-shell .profile-phone-screen {
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
 }
 
-#docs {
-  border-right: 1px solid var(--border);
+/* Supprimer les barres d'état internes */
 
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
+.app-shell .home-status-bar,
+.app-shell .dashboard-status-bar,
+.app-shell .report-status-bar,
+.app-shell .map-status-bar,
+.app-shell .my-reports-status-bar,
+.app-shell .notifications-status-bar,
+.app-shell .profile-status-bar {
+  display: none !important;
 }
 
-#next-steps ul {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  gap: 8px;
-  margin: 32px 0 0;
+/* =========================================
+   DÉTAILS SIGNALEMENT : CENTRAGE ET SCROLL
+========================================= */
 
-  .logo {
-    height: 18px;
-  }
-
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
-  }
-
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-  }
-}
-
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
-}
-
-.ticks {
-  position: relative;
+.app-shell .report-details-page {
+  position: fixed;
+  inset: 0;
   width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
 
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
-  }
+.app-shell .report-details-page .report-modal-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  overflow: hidden;
+}
 
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
-  }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
-  }
+.app-shell .report-details-page .report-detail-modal {
+  width: 100%;
+  max-width: 100%;
+  max-height: calc(100% - 30px);
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.app-shell .report-details-page .report-detail-modal::-webkit-scrollbar {
+  display: none;
+}
+
+/* Garder le défilement sans afficher les barres */
+
+.app-shell,
+.app-shell * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.app-shell *::-webkit-scrollbar {
+  display: none;
 }

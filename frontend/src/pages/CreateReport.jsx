@@ -1,8 +1,8 @@
 
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import Logo from "../components/Logo";
 import BottomNavbar from "../components/BottomNavbar";
+import api from "../services/api";
 
 import {
   MapContainer,
@@ -21,7 +21,6 @@ import markerShadow from "leaflet/dist/images/marker-shadow.png";
 
 import "./CreateReport.css";
 
-// Configuration de l'icône du marqueur Leaflet
 const defaultIcon = L.icon({
   iconUrl: markerIcon,
   iconRetinaUrl: markerIcon2x,
@@ -34,20 +33,6 @@ const defaultIcon = L.icon({
 
 L.Marker.prototype.options.icon = defaultIcon;
 
-// Catégories de signalement
-const categories = [
-  "VOIRIE",
-  "ECLAIRAGE_PUBLIC",
-  "DECHETS",
-  "ESPACES_VERTS",
-  "ASSAINISSEMENT",
-  "EAU",
-  "SIGNALISATION",
-  "MOBILIER_URBAIN",
-  "AUTRE",
-];
-
-// Déplacer la carte lorsque la position change
 function MapUpdater({ position }) {
   const map = useMap();
 
@@ -58,7 +43,6 @@ function MapUpdater({ position }) {
   return null;
 }
 
-// Permet de déplacer le marqueur en cliquant sur la carte
 function MapClickHandler({ setPosition, setAddress }) {
   useMapEvents({
     click(event) {
@@ -79,22 +63,69 @@ function MapClickHandler({ setPosition, setAddress }) {
 function CreateReport() {
   const navigate = useNavigate();
 
-  // États du formulaire
   const [step, setStep] = useState(1);
-  const [category, setCategory] = useState("VOIRIE");
+
+  const [categories, setCategories] = useState([]);
+  const [quartiers, setQuartiers] = useState([]);
+
+  const [category, setCategory] = useState("");
+  const [idQuartier, setIdQuartier] = useState("");
+
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [photo, setPhoto] = useState("");
   const [address, setAddress] = useState("");
   const [hideName, setHideName] = useState(false);
 
-  // Position initiale : Béjaïa
   const [position, setPosition] = useState([36.75, 5.06]);
 
-  // État de la recherche
   const [searching, setSearching] = useState(false);
+  const [loadingData, setLoadingData] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
-  // Rechercher une ville ou une adresse
+  // Charger les catégories et les quartiers depuis PostgreSQL
+  useEffect(() => {
+    const loadFormData = async () => {
+      try {
+        setLoadingData(true);
+
+        const token = sessionStorage.getItem("token");
+
+        const config = {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        };
+
+        const [categoriesResponse, quartiersResponse] =
+          await Promise.all([
+            api.get("/signalements/categories", config),
+            api.get("/signalements/quartiers", config),
+          ]);
+
+        setCategories(categoriesResponse.data);
+        setQuartiers(quartiersResponse.data);
+
+        if (categoriesResponse.data.length > 0) {
+          setCategory(categoriesResponse.data[0].nom_categorie);
+        }
+      } catch (error) {
+        console.error("Erreur chargement formulaire :", error);
+
+        setErrorMessage(
+          error.response?.data?.message ||
+          "Impossible de charger les catégories et les quartiers."
+        );
+      } finally {
+        setLoadingData(false);
+      }
+    };
+
+    loadFormData();
+  }, []);
+
+  // Rechercher une adresse
   const handleSearchLocation = async () => {
     if (!address.trim()) {
       alert("Veuillez saisir une ville ou une adresse.");
@@ -126,7 +157,6 @@ function CreateReport() {
       setAddress(data[0].display_name);
     } catch (error) {
       console.error("Erreur de recherche :", error);
-
       alert("Impossible de rechercher cette localisation.");
     } finally {
       setSearching(false);
@@ -139,8 +169,15 @@ function CreateReport() {
 
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      alert("Veuillez sélectionner une image.");
+    const typesAutorises = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+    ];
+
+    if (!typesAutorises.includes(file.type)) {
+      alert("Formats acceptés : JPG, PNG ou WEBP.");
+      event.target.value = "";
       return;
     }
 
@@ -178,12 +215,7 @@ function CreateReport() {
 
         context.drawImage(image, 0, 0, width, height);
 
-        const compressedPhoto = canvas.toDataURL(
-          "image/jpeg",
-          0.7
-        );
-
-        setPhoto(compressedPhoto);
+        setPhoto(canvas.toDataURL("image/jpeg", 0.7));
       };
 
       image.onerror = () => {
@@ -200,7 +232,7 @@ function CreateReport() {
     reader.readAsDataURL(file);
   };
 
-  // Obtenir la position GPS et déplacer la carte
+  // Obtenir la position GPS
   const handleGPS = () => {
     if (!navigator.geolocation) {
       alert("La géolocalisation n'est pas disponible.");
@@ -241,11 +273,18 @@ function CreateReport() {
       }
     }
 
-    if (step === 2 && !address.trim()) {
-      alert(
-        "Veuillez saisir une adresse ou utiliser votre position GPS."
-      );
-      return;
+    if (step === 2) {
+      if (!address.trim()) {
+        alert(
+          "Veuillez saisir une adresse ou utiliser votre position GPS."
+        );
+        return;
+      }
+
+      if (!idQuartier) {
+        alert("Veuillez sélectionner votre quartier.");
+        return;
+      }
     }
 
     setStep((previous) => Math.min(previous + 1, 3));
@@ -256,66 +295,110 @@ function CreateReport() {
     setStep((previous) => Math.max(previous - 1, 1));
   };
 
-  // Enregistrer le signalement
-  const saveReport = () => {
-    const newReport = {
-      id: Date.now(),
-      category,
-      title: title.trim(),
-      description: description.trim(),
-      photo,
-      address: address.trim(),
-      latitude: position[0],
-      longitude: position[1],
-      hideName,
-      status: "Signalé",
-      createdAt: new Date().toLocaleDateString("fr-FR"),
-    };
+  // Enregistrer dans PostgreSQL
+  const saveReport = async () => {
+    if (saving) return;
 
     try {
-      const storedReports = localStorage.getItem(
-        "monQuartierReports"
-      );
+      setSaving(true);
+      setErrorMessage("");
 
-      let existingReports = [];
+      const token = sessionStorage.getItem("token");
 
-      if (storedReports) {
-        const parsedReports = JSON.parse(storedReports);
-
-        if (Array.isArray(parsedReports)) {
-          existingReports = parsedReports;
-        }
+      if (!token) {
+        alert("Votre session a expiré. Veuillez vous reconnecter.");
+        navigate("/login");
+        return;
       }
 
-      const updatedReports = [
-        newReport,
-        ...existingReports,
-      ];
+      const formData = new FormData();
 
-      localStorage.setItem(
-        "monQuartierReports",
-        JSON.stringify(updatedReports)
+      formData.append("titre", title.trim());
+      formData.append("description", description.trim());
+      formData.append("categorie", category);
+      formData.append("id_quartier", idQuartier);
+      formData.append("adresse", address.trim());
+      formData.append("latitude", String(position[0]));
+      formData.append("longitude", String(position[1]));
+      formData.append("identite_publique", String(!hideName));
+
+      // Convertir la photo compressée en fichier
+      if (photo) {
+        const response = await fetch(photo);
+        const blob = await response.blob();
+
+        formData.append(
+          "photo",
+          blob,
+          "signalement.jpg"
+        );
+      }
+
+      const response = await api.post(
+        "/signalements",
+        formData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
       );
-
-      alert("Votre signalement a été enregistré avec succès !");
-
-      navigate("/my-reports");
-    } catch (error) {
-      console.error("Erreur d'enregistrement :", error);
 
       alert(
-        "Impossible d'enregistrer le signalement : " +
-          error.message
+        response.data.message ||
+        "Votre signalement a été enregistré avec succès !"
       );
+
+      navigate("/my-reports", { replace: true });
+    } catch (error) {
+      console.error("Erreur enregistrement signalement :", error);
+
+      setErrorMessage(
+        error.response?.data?.message ||
+        "Impossible d'enregistrer le signalement. Veuillez réessayer."
+      );
+    } finally {
+      setSaving(false);
     }
   };
+
+  if (loadingData) {
+    return (
+      <div className="report-phone-preview">
+        <div className="report-phone-screen">
+          <p style={{ padding: "30px", textAlign: "center" }}>
+            Chargement du formulaire...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (categories.length === 0 || quartiers.length === 0) {
+    return (
+      <div className="report-phone-preview">
+        <div className="report-phone-screen">
+          <div style={{ padding: "25px" }}>
+            <h2>Formulaire indisponible</h2>
+            <p>{errorMessage || "Aucune catégorie ou aucun quartier disponible."}</p>
+            <button
+              type="button"
+              onClick={() => navigate("/home")}
+            >
+              Retour à l'accueil
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="report-phone-preview">
       <div className="report-phone-screen">
         <div className="report-status-bar">
           <span>14:37</span>
-          <span>Wi-Fi　87%</span>
+          <span>Wi-Fi 87%</span>
         </div>
 
         <div className="report-page">
@@ -325,7 +408,7 @@ function CreateReport() {
             </div>
 
             <Link
-              to="/"
+              to="/home"
               className="report-close"
               aria-label="Fermer"
             >
@@ -333,7 +416,6 @@ function CreateReport() {
             </Link>
           </header>
 
-          {/* Progression */}
           <div className="report-progress">
             {[1, 2, 3].map((number) => (
               <div
@@ -352,12 +434,11 @@ function CreateReport() {
             {step === 1
               ? "Le problème"
               : step === 2
-              ? "La localisation"
-              : "Vérification"}
+                ? "La localisation"
+                : "Vérification"}
           </p>
 
           <main className="report-content">
-            {/* ÉTAPE 1 */}
             {step === 1 && (
               <section>
                 <div className="report-field">
@@ -371,8 +452,11 @@ function CreateReport() {
                     }
                   >
                     {categories.map((item) => (
-                      <option key={item} value={item}>
-                        {item.replaceAll("_", " ")}
+                      <option
+                        key={item.id_categorie}
+                        value={item.nom_categorie}
+                      >
+                        {item.nom_categorie.replaceAll("_", " ")}
                       </option>
                     ))}
                   </select>
@@ -393,9 +477,7 @@ function CreateReport() {
                 </div>
 
                 <div className="report-field">
-                  <label htmlFor="description">
-                    Description
-                  </label>
+                  <label htmlFor="description">Description</label>
 
                   <textarea
                     id="description"
@@ -412,11 +494,11 @@ function CreateReport() {
                   <label className="photo-upload">
                     <span>📷</span>
                     <strong>Ajouter une photo</strong>
-                    <small>Aperçu uniquement</small>
+                    <small>Photo facultative</small>
 
                     <input
                       type="file"
-                      accept="image/*"
+                      accept="image/jpeg,image/png,image/webp"
                       onChange={handlePhoto}
                     />
                   </label>
@@ -440,7 +522,6 @@ function CreateReport() {
               </section>
             )}
 
-            {/* ÉTAPE 2 */}
             {step === 2 && (
               <section>
                 <div className="report-field">
@@ -470,6 +551,34 @@ function CreateReport() {
                   </button>
                 </div>
 
+                <div className="report-field">
+                  <label htmlFor="quartier">
+                    Quartier *
+                  </label>
+
+                  <select
+                    id="quartier"
+                    value={idQuartier}
+                    onChange={(event) =>
+                      setIdQuartier(event.target.value)
+                    }
+                    required
+                  >
+                    <option value="">
+                      Sélectionnez votre quartier
+                    </option>
+
+                    {quartiers.map((item) => (
+                      <option
+                        key={item.id_quartier}
+                        value={item.id_quartier}
+                      >
+                        {item.nom_quartier}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
                 <button
                   type="button"
                   className="gps-button"
@@ -479,7 +588,6 @@ function CreateReport() {
                   Utiliser ma position GPS
                 </button>
 
-                {/* Carte interactive */}
                 <div className="report-map-container">
                   <MapContainer
                     center={position}
@@ -508,13 +616,12 @@ function CreateReport() {
                   <p>
                     Recherchez une ville ou cliquez directement
                     sur la carte pour choisir l'emplacement.
-                    Vous pouvez également utiliser votre GPS.
+                    Sélectionnez également votre quartier.
                   </p>
                 </div>
               </section>
             )}
 
-            {/* ÉTAPE 3 */}
             {step === 3 && (
               <section>
                 <div className="summary-card">
@@ -544,8 +651,17 @@ function CreateReport() {
                   </div>
 
                   <div className="summary-item">
-                    <span>Localisation</span>
+                    <span>Adresse</span>
                     <p>{address}</p>
+                  </div>
+
+                  <div className="summary-item">
+                    <span>Quartier</span>
+                    <strong>
+                      {quartiers.find(
+                        (item) => String(item.id_quartier) === String(idQuartier)
+                      )?.nom_quartier}
+                    </strong>
                   </div>
 
                   {photo && (
@@ -581,13 +697,26 @@ function CreateReport() {
               </section>
             )}
 
-            {/* Boutons */}
+            {errorMessage && (
+              <p
+                role="alert"
+                style={{
+                  color: "#DC2626",
+                  fontSize: "13px",
+                  marginTop: "12px",
+                }}
+              >
+                {errorMessage}
+              </p>
+            )}
+
             <div className="report-actions">
               {step > 1 && (
                 <button
                   type="button"
                   className="report-back-button"
                   onClick={previousStep}
+                  disabled={saving}
                 >
                   Retour
                 </button>
@@ -606,12 +735,16 @@ function CreateReport() {
                   type="button"
                   className="report-next-button"
                   onClick={saveReport}
+                  disabled={saving}
                 >
-                  Enregistrer le signalement
+                  {saving
+                    ? "Enregistrement..."
+                    : "Enregistrer le signalement"}
                 </button>
               )}
             </div>
           </main>
+
           <BottomNavbar />
         </div>
       </div>

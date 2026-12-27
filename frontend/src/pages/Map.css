@@ -1,59 +1,62 @@
 
-/* Aperçu du téléphone */
+/* =========================================
+   PAGE CARTE CITOYEN
+========================================= */
+
 .map-phone-preview {
-  min-height: 100vh;
+  width: 100%;
+  height: 100vh;
+  min-height: 600px;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 25px;
-  background: #F1F5F9;
-  font-family: Arial, sans-serif;
+  padding: 15px;
+  box-sizing: border-box;
+  background: #f1f5f9;
 }
 
-/* Écran du téléphone */
 .map-phone-screen {
   width: 390px;
+  max-width: 100%;
   height: 820px;
+  max-height: calc(100vh - 30px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #FFFFFF;
-  border: 8px solid #1E293B;
-  border-radius: 38px;
-  box-shadow: 0 15px 40px rgba(15, 23, 42, 0.15);
+  background: #fff;
+  border: 8px solid #1e293b;
+  border-radius: 32px;
+  box-shadow: 0 12px 35px rgba(15, 23, 42, 0.15);
 }
 
-/* Barre de statut */
 .map-status-bar {
   height: 30px;
   flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 22px;
-  background: #FFFFFF;
-  color: #1E293B;
+  padding: 0 18px;
   font-size: 11px;
   font-weight: 600;
+  color: #1e293b;
 }
 
-/* Page */
 .map-page {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: #FFFFFF;
+  overflow: hidden;
+  background: #fff;
 }
 
-/* En-tête */
 .map-header {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 16px 18px;
-  flex-shrink: 0;
-  border-bottom: 1px solid #E2E8F0;
+  padding: 12px 14px;
+  border-bottom: 1px solid #e2e8f0;
 }
 
 .map-back-link {
@@ -63,176 +66,135 @@
   display: grid;
   place-items: center;
   border-radius: 10px;
-  background: #EFF6FF;
-  color: #2563EB;
+  background: #eff6ff;
+  color: #2563eb;
   text-decoration: none;
   font-size: 20px;
 }
 
-.map-header h1 {
-  margin: 0;
-  color: #1E3A8A;
-  font-size: 18px;
+.map-header strong {
+  color: #1e3a8a;
+  font-size: 15px;
 }
 
 .map-header p {
-  margin: 5px 0 0;
-  color: #64748B;
+  margin: 4px 0 0;
+  color: #64748b;
+  font-size: 10px;
+}
+
+/* Zone principale */
+.map-phone-screen .map-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+/* Conteneur de la carte */
+.map-phone-screen .map-content .neighborhood-map {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: auto !important;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+/* Filtres côte à côte */
+.map-phone-screen .map-content .map-filters {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  flex-shrink: 0;
+  width: 100%;
+  padding: 6px 0;
+  margin: 0 0 5px;
+  box-sizing: border-box;
+  background: #fff;
+  overflow: visible;
+}
+
+.map-phone-screen .map-content .map-filter {
+  display: flex;
+  flex-direction: column;
+  flex: initial;
+  min-width: 0;
+  gap: 5px;
+}
+
+.map-phone-screen .map-content .map-filter label {
   font-size: 11px;
+}
+
+.map-phone-screen .map-content .map-filter select {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 6px;
+  font-size: 11px;
+  box-sizing: border-box;
 }
 
 /* Compteur */
-.map-info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 13px 18px;
-  background: #EFF6FF;
+.map-phone-screen .map-content .map-results {
   flex-shrink: 0;
-}
-
-.map-info-icon {
-  font-size: 24px;
-}
-
-.map-info strong {
-  color: #1E3A8A;
-  font-size: 12px;
-}
-
-.map-info p {
-  margin: 4px 0 0;
-  color: #64748B;
+  margin: 3px 0 7px;
   font-size: 11px;
 }
 
-/* Zone de la carte */
-.map-content {
-  flex: 1;
-  min-height: 0;
-  position: relative;
-  overflow: hidden;
+/* Erreur */
+.map-phone-screen .map-content .map-error {
+  flex-shrink: 0;
+  margin: 3px 0 7px;
+  font-size: 11px;
 }
 
-/* Leaflet doit avoir une hauteur réelle */
-.leaflet-map {
+/* Carte : prend tout l'espace restant */
+.map-phone-screen .map-content .map-display {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  height: auto !important;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.map-phone-screen .map-content .map-display .leaflet-container {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 1;
+  border-radius: 12px;
 }
 
-/* Popup */
-.map-popup {
-  width: 190px;
-  font-family: Arial, sans-serif;
-}
-
-.map-popup-image {
-  width: 100%;
-  height: 95px;
-  object-fit: cover;
-  border-radius: 8px;
-  margin-bottom: 8px;
-}
-
-.map-popup-category {
-  color: #2563EB;
-  font-size: 10px;
-  font-weight: 700;
-}
-
-.map-popup h3 {
-  margin: 6px 0;
-  color: #1E293B;
-  font-size: 14px;
-}
-
-.map-popup p {
-  margin: 5px 0;
-  color: #64748B;
-  font-size: 11px;
-  line-height: 1.5;
-}
-
-.map-popup-status {
-  display: inline-block;
-  margin: 5px 0;
-  padding: 5px 8px;
-  border-radius: 20px;
-  background: #EFF6FF;
-  color: #2563EB;
-  font-size: 10px;
-  font-weight: 600;
-}
-
-.map-popup-link {
-  display: block;
-  margin-top: 10px;
-  padding: 9px;
-  border-radius: 8px;
-  background: #2563EB;
-  color: #FFFFFF !important;
-  text-align: center;
-  text-decoration: none;
-  font-size: 11px;
-  font-weight: 600;
-}
-
-/* Message vide */
-.map-empty-message {
-  padding: 10px 16px;
-  background: #FFFFFF;
-  text-align: center;
+/* Barre de navigation */
+.map-page > .bottom-navbar {
   flex-shrink: 0;
 }
 
-.map-empty-message p {
-  margin: 0;
-  color: #64748B;
-  font-size: 11px;
-  line-height: 1.5;
-}
-
-/* Navigation inférieure */
-.map-bottom-nav {
-  height: 62px;
-  flex-shrink: 0;
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  border-top: 1px solid #E2E8F0;
-  background: #FFFFFF;
-}
-
-.map-nav-item {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  color: #64748B;
-  text-decoration: none;
-}
-
-.map-nav-item span {
-  font-size: 20px;
-}
-
-.map-nav-item small {
-  font-size: 10px;
-}
-
-/* Format téléphone */
+/* Affichage mobile */
 @media (max-width: 480px) {
   .map-phone-preview {
-    min-height: 100dvh;
+    width: 100%;
+    height: 100dvh;
+    min-height: 0;
     padding: 0;
-    background: #FFFFFF;
+    background: #fff;
   }
 
   .map-phone-screen {
     width: 100%;
     height: 100dvh;
+    max-height: none;
     border: none;
     border-radius: 0;
     box-shadow: none;

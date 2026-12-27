@@ -1,16 +1,16 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import api from "../services/api";
 import "./Login.css";
 import Brand from "../components/Brand";
 
-// Correspondance entre les rôles et les futures pages d'accueil
 const routesParRole = {
   CITOYEN: "/home",
   MODERATEUR: "/moderateur",
   AGENT_TECHNIQUE: "/agent-technique",
   RESPONSABLE: "/responsable",
-  ADMINISTRATEUR: "/administrateur"
+  ADMINISTRATEUR: "/administrateur",
 };
 
 function Login({ onRegisterClick, onLoginSuccess }) {
@@ -25,28 +25,27 @@ function Login({ onRegisterClick, onLoginSuccess }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage("");
+
+    if (!email.trim() || !password) {
+      setMessage("Veuillez remplir tous les champs.");
+      return;
+    }
+
     setLoading(true);
 
     try {
-      const response = await fetch("http://127.0.0.1:5000/api/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          email: email.trim(),
-          mot_de_passe: password
-        })
+      const response = await api.post("/auth/login", {
+        email: email.trim(),
+        mot_de_passe: password,
       });
 
-      const data = await response.json();
+      const { token, utilisateur } = response.data;
 
-      if (!response.ok) {
-        setMessage(data.message || "Erreur lors de la connexion.");
+      if (!token || !utilisateur) {
+        setMessage("Réponse invalide du serveur.");
         return;
       }
 
-      const utilisateur = data.utilisateur;
       const route = routesParRole[utilisateur.nom_role];
 
       if (!route) {
@@ -54,23 +53,20 @@ function Login({ onRegisterClick, onLoginSuccess }) {
         return;
       }
 
-      // Enregistrer la session
-      sessionStorage.setItem("token", data.token);
+      sessionStorage.setItem("token", token);
       sessionStorage.setItem(
         "utilisateur",
         JSON.stringify(utilisateur)
       );
 
-      // Informer App.jsx si un gestionnaire est disponible
       if (onLoginSuccess) {
         onLoginSuccess(utilisateur);
       }
 
-      // Rediriger selon le rôle
       navigate(route, { replace: true });
-
-    } catch {
+    } catch (error) {
       setMessage(
+        error.response?.data?.message ||
         "Impossible de contacter le serveur. Vérifiez que le backend fonctionne."
       );
     } finally {

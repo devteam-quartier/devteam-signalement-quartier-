@@ -1,18 +1,26 @@
+
 const express = require("express");
 const router = express.Router();
 
 const pool = require("../config/db");
-const { register, login } = require("../controllers/authController");
+
+const {
+  register,
+  login,
+  updateProfile,
+  updatePassword
+} = require("../controllers/authController");
+
 const verifierToken = require("../middlewares/authMiddleware");
 const upload = require("../middlewares/uploadMiddleware");
 
-// Inscription avec photo de profil facultative
+// Inscription avec photo facultative
 router.post("/register", upload.single("photo_profil"), register);
 
 // Connexion
 router.post("/login", login);
 
-// Récupérer les informations actuelles de l'utilisateur connecté
+// Récupérer les informations du compte connecté
 router.get("/me", verifierToken, async (req, res) => {
   try {
     const resultat = await pool.query(
@@ -59,7 +67,6 @@ router.get("/me", verifierToken, async (req, res) => {
         nom_role: utilisateur.nom_role
       }
     });
-
   } catch (error) {
     console.error("Erreur récupération utilisateur :", error.message);
 
@@ -68,5 +75,16 @@ router.get("/me", verifierToken, async (req, res) => {
     });
   }
 });
+
+// Modifier les informations personnelles
+router.put(
+  "/me",
+  verifierToken,
+  upload.single("photo_profil"),
+  updateProfile
+);
+
+// Modifier le mot de passe
+router.patch("/me/password", verifierToken, updatePassword);
 
 module.exports = router;

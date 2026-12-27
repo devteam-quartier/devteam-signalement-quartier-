@@ -102,15 +102,29 @@
   font-size: 11px;
 }
 
+
 .home-notification-button {
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--border-color);
-  border-radius: 50%;
-  background: var(--white);
+  width: auto;
+  height: auto;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
+  text-decoration: none;
   cursor: pointer;
-  font-size: 17px;
+  color: inherit;
 }
+
+.home-notification-button:hover {
+  background: transparent;
+  transform: none;
+}
+
 
 /* Zone défilante */
 .home-content {
@@ -615,4 +629,41 @@
     padding: 0 20px 20px;
   }
 
+}
+
+
+.home-show-more-button {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 13px 20px;
+  border: 1px solid #2563eb;
+  border-radius: 12px;
+  background: white;
+  color: #2563eb;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.home-show-more-button:hover {
+  background: #eff6ff;
+}
+
+/* Espace supplémentaire en bas du contenu pour le bouton Afficher plus */
+.home-content {
+  padding-bottom: 100px !important;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.home-content::-webkit-scrollbar {
+  display: none;
+}
+
+/* Évite que le contenu de la page soit coupé */
+.home-page {
+  min-height: 0;
+  overflow: hidden;
 }

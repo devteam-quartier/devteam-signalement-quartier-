@@ -1,75 +1,16 @@
-
-
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "leaflet/dist/leaflet.css";
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+  Popup
+} from "react-leaflet";
 import L from "leaflet";
+import api from "../services/api";
 
-// Coordonnées approximatives d'El Khroub
 const center = [36.2633, 6.6931];
 
-// Données de démonstration des signalements
-const markers = [
-  {
-    id: 1,
-    position: [36.2650, 6.6900],
-    label: "Nid-de-poule rue principale",
-    category: "Voirie",
-    status: "Signalé",
-  },
-  {
-    id: 2,
-    position: [36.2615, 6.6960],
-    label: "Éclairage public en panne",
-    category: "Éclairage",
-    status: "En cours",
-  },
-  {
-    id: 3,
-    position: [36.2670, 6.6980],
-    label: "Problème de distribution d'eau",
-    category: "Eau",
-    status: "Prise en charge",
-  },
-  {
-    id: 4,
-    position: [36.2590, 6.6910],
-    label: "Déchets sur la voie publique",
-    category: "Déchets",
-    status: "Résolue",
-  },
-  {
-    id: 5,
-    position: [36.2640, 6.7000],
-    label: "Trottoir endommagé",
-    category: "Voirie",
-    status: "En cours",
-  },
-  {
-    id: 6,
-    position: [36.2600, 6.6970],
-    label: "Fuite d'eau",
-    category: "Eau",
-    status: "Signalé",
-  },
-  {
-    id: 7,
-    position: [36.2660, 6.6880],
-    label: "Poubelles débordantes",
-    category: "Déchets",
-    status: "Prise en charge",
-  },
-  {
-    id: 8,
-    position: [36.2620, 6.6890],
-    label: "Lampadaire défectueux",
-    category: "Éclairage",
-    status: "Résolue",
-  },
-];
-
-// Icône des marqueurs
 const reportIcon = new L.Icon({
   iconUrl:
     "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png",
@@ -79,77 +20,151 @@ const reportIcon = new L.Icon({
     "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
   iconSize: [25, 41],
   iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
+  popupAnchor: [1, -34]
 });
 
+const statusLabels = {
+  SIGNALE: "Signalé",
+  VALIDE: "Validé",
+  PRIS_EN_CHARGE: "Pris en charge",
+  EN_COURS: "En cours",
+  RESOLU: "Résolu"
+};
+
 function NeighborhoodMap({ small = false }) {
-  // États des deux filtres
+  const [reports, setReports] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("Toutes");
   const [selectedStatus, setSelectedStatus] = useState("Tous");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  // Filtrage automatique des signalements
-  const filteredMarkers = markers.filter((marker) => {
+  useEffect(() => {
+    let active = true;
+
+    const fetchData = async () => {
+      try {
+        const categoriesResponse = await api.get(
+          "/signalements/categories"
+        );
+
+        if (!active) return;
+
+        setCategories(
+          categoriesResponse.data.map(
+            (category) => category.nom_categorie
+          )
+        );
+      } catch (err) {
+        console.error("Erreur chargement catégories :", err);
+      }
+
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get("/signalements/carte");
+
+        if (!active) return;
+
+        const validReports = response.data
+          .map((report) => ({
+            ...report,
+            latitude: Number(report.latitude),
+            longitude: Number(report.longitude)
+          }))
+          .filter(
+            (report) =>
+              Number.isFinite(report.latitude) &&
+              Number.isFinite(report.longitude) &&
+              report.latitude >= -90 &&
+              report.latitude <= 90 &&
+              report.longitude >= -180 &&
+              report.longitude <= 180
+          );
+
+        setReports(validReports);
+      } catch (err) {
+        if (!active) return;
+
+        console.error("Erreur chargement carte :", err);
+
+        setError(
+          err.response?.data?.message ||
+          "Impossible de charger les signalements."
+        );
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    fetchData();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const filteredReports = reports.filter((report) => {
     const matchesCategory =
       selectedCategory === "Toutes" ||
-      marker.category === selectedCategory;
+      report.category === selectedCategory;
 
     const matchesStatus =
       selectedStatus === "Tous" ||
-      marker.status === selectedStatus;
+      report.status === selectedStatus;
 
     return matchesCategory && matchesStatus;
   });
 
-
   return (
     <div className={`neighborhood-map ${small ? "map-small" : ""}`}>
-
-      {/* Filtres : restent toujours visibles au-dessus de la carte */}
       <div className="map-filters">
-
         <div className="map-filter">
           <label htmlFor="category-filter">Catégorie</label>
+
           <select
             id="category-filter"
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
           >
             <option value="Toutes">Toutes les catégories</option>
-            <option value="Voirie">Voirie</option>
-            <option value="Éclairage">Éclairage</option>
-            <option value="Déchets">Déchets</option>
-            <option value="Espace vert">Espace vert</option>
-            <option value="Assainissement">Assainissement</option>
-            <option value="Eau">Eau</option>
-            <option value="Signalisation">Signalisation</option>
-            <option value="Mobilier urbain">Mobilier urbain</option>
-            <option value="Autre">Autre</option>
+
+            {categories.map((category) => (
+              <option key={category} value={category}>
+                {category}
+              </option>
+            ))}
           </select>
         </div>
 
         <div className="map-filter">
           <label htmlFor="status-filter">Statut</label>
+
           <select
             id="status-filter"
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
           >
             <option value="Tous">Tous les statuts</option>
-            <option value="Signalé">Signalé</option>
-            <option value="En cours">En cours</option>
-            <option value="Prise en charge">Prise en charge</option>
-            <option value="Résolue">Résolue</option>
+
+            {Object.entries(statusLabels).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
           </select>
         </div>
-
       </div>
 
-      {/* Nombre de résultats */}
       <p className="map-results">
-        {filteredMarkers.length} signalement(s) affiché(s)
+        {loading
+          ? "Chargement des signalements..."
+          : `${filteredReports.length} signalement(s) affiché(s)`}
       </p>
 
-      {/* Carte indépendante des filtres */}
+      {error && <p className="map-error">{error}</p>}
+
       <div className="map-display">
         <MapContainer
           center={center}
@@ -162,27 +177,42 @@ function NeighborhoodMap({ small = false }) {
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
 
-          {filteredMarkers.map((marker) => (
+          {filteredReports.map((report) => (
             <Marker
-              key={marker.id}
-              position={marker.position}
+              key={report.id}
+              position={[report.latitude, report.longitude]}
               icon={reportIcon}
             >
               <Popup>
-                <strong>{marker.category}</strong>
+                <strong>{report.category}</strong>
                 <br />
-                {marker.label}
+                <strong>{report.title}</strong>
                 <br />
-                <strong>Statut :</strong> {marker.status}
+                {report.description}
+                <br />
+                <strong>Statut :</strong>{" "}
+                {statusLabels[report.status] || report.status}
+                <br />
+
+                {report.address && (
+                  <>
+                    <strong>Adresse :</strong> {report.address}
+                    <br />
+                  </>
+                )}
+
+                {report.neighborhood && (
+                  <>
+                    <strong>Quartier :</strong> {report.neighborhood}
+                  </>
+                )}
               </Popup>
             </Marker>
           ))}
         </MapContainer>
       </div>
-
     </div>
   );
-
 }
 
 export default NeighborhoodMap;

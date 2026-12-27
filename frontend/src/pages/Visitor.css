@@ -488,7 +488,8 @@ body {
 }
 
 /* =====================================
-   FENÊTRE DÉTAIL DU SIGNALEMENT
+   ANCIEN STYLE DÉTAIL
+   Conservé sans modification
 ===================================== */
 
 .report-modal-overlay {
@@ -822,4 +823,417 @@ body {
     font-size: 13px;
     padding: 11px 16px;
   }
+}
+
+/* =====================================
+   CORRECTION CARTE VISITEUR
+===================================== */
+
+.visitor-map-container .visitor-neighborhood-map {
+  display: block;
+  width: 100%;
+  height: auto !important;
+  min-height: 0;
+  overflow: visible !important;
+  position: relative;
+  border: 0;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.visitor-map-container .map-filters {
+  display: flex;
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px;
+  margin: 0 0 8px;
+  overflow: visible;
+}
+
+.visitor-map-container .map-filter {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+
+.visitor-map-container .map-results,
+.visitor-map-container .map-empty,
+.visitor-map-container .map-error {
+  position: relative;
+  margin: 8px 12px 12px;
+  font-size: 13px;
+}
+
+.visitor-map-container .map-error {
+  color: #dc2626;
+}
+
+.visitor-map-container .map-display {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 320px;
+  min-height: 320px;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.visitor-map-container .map-display .leaflet-container {
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+}
+
+@media (max-width: 600px) {
+  .visitor-map-container .map-filters {
+    flex-direction: column;
+  }
+
+  .visitor-map-container .map-filter {
+    width: 100%;
+    flex: 1 1 auto;
+  }
+}
+
+/* =====================================
+   DÉTAIL DU SIGNALEMENT - CADRE TÉLÉPHONE
+   Classes spécifiques au détail Visiteur
+===================================== */
+
+.visitor-detail-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  padding: 12px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.60);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.visitor-detail-overlay * {
+  box-sizing: border-box;
+}
+
+.visitor-detail-modal {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  max-height: 90%;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 7px solid #1e293b;
+  border-radius: 30px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+}
+
+.visitor-detail-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 18px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.visitor-detail-header h2 {
+  margin: 0;
+  color: #1e3a8a;
+  font-size: 18px;
+}
+
+.visitor-detail-close {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: #eff6ff;
+  color: #1e3a8a;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.visitor-detail-image {
+  display: block;
+  width: 100%;
+  max-height: 190px;
+  object-fit: cover;
+}
+
+.visitor-detail-content {
+  padding: 18px;
+  background: #ffffff;
+}
+
+.visitor-detail-title {
+  margin: 12px 0 8px;
+  color: #1e3a8a;
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.visitor-detail-category,
+.visitor-detail-date {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.visitor-detail-location,
+.visitor-detail-description {
+  margin-top: 18px;
+}
+
+.visitor-detail-location strong,
+.visitor-detail-description strong {
+  color: #1e3a8a;
+  font-size: 14px;
+}
+
+.visitor-detail-location p,
+.visitor-detail-description p {
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.visitor-detail-support {
+  width: 100%;
+  margin: 18px 0;
+  padding: 13px;
+  border: 1px solid #2563eb;
+  border-radius: 9px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.visitor-detail-tracking {
+  margin-top: 15px;
+  padding: 15px;
+  background: #f8fafc;
+  border-radius: 12px;
+}
+
+.visitor-detail-tracking h3,
+.visitor-detail-comments h3 {
+  margin: 0 0 18px;
+  color: #1e3a8a;
+  font-size: 16px;
+}
+
+.visitor-detail-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.visitor-detail-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.visitor-detail-step:not(:last-child)::after {
+  position: absolute;
+  content: "";
+  top: 29px;
+  left: 13px;
+  width: 2px;
+  height: 20px;
+  background: #cbd5e1;
+}
+
+.visitor-detail-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.visitor-detail-step.completed {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.visitor-detail-step.completed .visitor-detail-marker {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.visitor-detail-comments {
+  margin-top: 24px;
+}
+
+.visitor-detail-comments form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.visitor-detail-comments textarea {
+  width: 100%;
+  min-height: 85px;
+  padding: 12px;
+  box-sizing: border-box;
+  resize: vertical;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+}
+
+.visitor-detail-comment-button {
+  align-self: flex-end;
+  padding: 10px 22px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .visitor-detail-overlay {
+    padding: 8px;
+  }
+
+  .visitor-detail-modal {
+    max-width: 100%;
+    max-height: 94%;
+    border: 6px solid #1e293b;
+    border-radius: 26px;
+  }
+
+  .visitor-detail-header {
+    padding: 12px;
+  }
+
+  .visitor-detail-content {
+    padding: 14px;
+  }
+
+  .visitor-detail-image {
+    max-height: 170px;
+  }
+}
+
+
+.visitor-inline-detail {
+  width: 100%;
+  max-width: 100%;
+  margin: 20px 0;
+  padding: 16px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.visitor-inline-detail * {
+  box-sizing: border-box;
+}
+
+.visitor-inline-detail-header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.visitor-inline-detail-header h2 {
+  margin: 0;
+  font-size: 20px;
+  color: #1e293b;
+}
+
+.visitor-inline-back {
+  align-self: flex-start;
+  padding: 9px 13px;
+  border: none;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #334155;
+  cursor: pointer;
+}
+
+.visitor-inline-image {
+  display: block;
+  width: 100%;
+  max-height: 230px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+
+.visitor-inline-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.visitor-inline-content h3 {
+  margin: 0;
+  color: #1e293b;
+}
+
+.visitor-inline-content p {
+  margin: 6px 0;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.visitor-inline-tracking {
+  padding: 14px;
+  background: #f8fafc;
+  border-radius: 12px;
+}
+
+.visitor-inline-tracking h3,
+.visitor-inline-comments h3 {
+  margin: 0 0 14px;
+  font-size: 16px;
+}
+
+.visitor-inline-tracking .visitor-detail-step {
+  margin: 10px 0;
+}
+
+.visitor-inline-comments textarea {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
