@@ -1,10 +1,15 @@
+
 import api from "./api";
 
 const token = () => sessionStorage.getItem("token");
-const config = () => ({ headers: { Authorization: `Bearer ${token()}` } });
+const config = () => ({
+  headers: { Authorization: `Bearer ${token()}` }
+});
 
 const dateCourte = (value) => value ? String(value).slice(0, 10) : "";
-const nomAgent = (x) => [x.agent_prenom, x.agent_nom].filter(Boolean).join(" ");
+
+const nomAgent = (x) =>
+  [x.agent_prenom, x.agent_nom].filter(Boolean).join(" ");
 
 function normaliserSignalement(x) {
   return {
@@ -20,14 +25,24 @@ function normaliserSignalement(x) {
     fin: x.date_fin || "",
     photo: x.photo_url || "",
     historique: [],
-    enRetard: Boolean(x.en_retard) || Boolean(x.delai_cible && new Date(x.delai_cible) < new Date() && !["RESOLU"].includes(x.statut)),
+    enRetard:
+      Boolean(x.en_retard) ||
+      Boolean(
+        x.delai_cible &&
+        new Date(x.delai_cible) < new Date() &&
+        x.statut !== "RESOLU"
+      ),
   };
 }
 
 export const PRIORITES = ["BASSE", "MOYENNE", "HAUTE", "URGENTE"];
 
 export async function listerSignalements() {
-  const { data } = await api.get("/responsable/signalements", config());
+  const { data } = await api.get(
+    "/responsable/signalements",
+    config()
+  );
+
   return (data.signalements || []).map(normaliserSignalement);
 }
 
@@ -37,16 +52,25 @@ export async function listerServices() {
 }
 
 export async function affecter(id, { id_service, priorite, delai }) {
-  const { data } = await api.post(`/responsable/signalements/${id}/affecter`, {
-    id_service: Number(id_service),
-    priorite,
-    delai_cible: delai || null,
-  }, config());
+  const { data } = await api.post(
+    `/responsable/signalements/${id}/affecter`,
+    {
+      id_service: Number(id_service),
+      priorite,
+      delai_cible: delai || null,
+    },
+    config()
+  );
+
   return data;
 }
 
 export async function listerNotifications() {
-  const { data } = await api.get("/responsable/notifications", config());
+  const { data } = await api.get(
+    "/responsable/notifications",
+    config()
+  );
+
   return (data.notifications || []).map((n) => ({
     id: n.id_notification,
     idSignalement: n.id_signalement,
@@ -57,10 +81,18 @@ export async function listerNotifications() {
 }
 
 export async function marquerLues(ids) {
-  await api.patch("/responsable/notifications/lues", ids?.length ? { ids } : {}, config());
+  await api.patch(
+    "/responsable/notifications/lues",
+    ids?.length ? { ids } : {},
+    config()
+  );
 }
 
 export async function listerStatistiques() {
-  const { data } = await api.get("/responsable/statistiques", config());
+  const { data } = await api.get(
+    "/responsable/statistiques",
+    config()
+  );
+
   return data.statistiques || {};
 }

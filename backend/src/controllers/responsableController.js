@@ -9,6 +9,7 @@ function envoyerErreur(res, error, message = "Une erreur est survenue.") {
 }
 
 // Le Responsable ne voit jamais les signalements non validés par la modération.
+
 async function listerSignalements(req, res) {
   try {
     const { rows } = await pool.query(
@@ -34,31 +35,56 @@ async function listerSignalements(req, res) {
          st.nom_service,
          ag.id_utilisateur AS id_agent,
          ag.nom AS agent_nom,
-         ag.prenom AS agent_prenom
+         ag.prenom AS agent_prenom,
+         photo.chemin_fichier AS photo_url
        FROM public.signalement s
        INNER JOIN public.moderation m
          ON m.id_signalement = s.id_signalement
         AND m.decision = 'VALIDE'
-       LEFT JOIN public.categorie c ON c.id_categorie = s.id_categorie
-       LEFT JOIN public.localisation l ON l.id_signalement = s.id_signalement
-       LEFT JOIN public.quartier q ON q.id_quartier = l.id_quartier
+       LEFT JOIN public.categorie c
+         ON c.id_categorie = s.id_categorie
+       LEFT JOIN public.localisation l
+         ON l.id_signalement = s.id_signalement
+       LEFT JOIN public.quartier q
+         ON q.id_quartier = l.id_quartier
+
        LEFT JOIN LATERAL (
-         SELECT af.* FROM public.affectation af
+         SELECT p.chemin_fichier
+         FROM public.photo p
+         WHERE p.id_signalement = s.id_signalement
+           AND p.type_photo = 'INITIALE'
+         ORDER BY p.date_ajout ASC, p.id_photo ASC
+         LIMIT 1
+       ) photo ON TRUE
+
+       LEFT JOIN LATERAL (
+         SELECT af.*
+         FROM public.affectation af
          WHERE af.id_signalement = s.id_signalement
          ORDER BY af.date_affectation DESC, af.id_affectation DESC
          LIMIT 1
        ) a ON TRUE
-       LEFT JOIN public.service_technique st ON st.id_service = a.id_service
-       LEFT JOIN public.utilisateur ag ON ag.id_utilisateur = a.id_agent
+
+       LEFT JOIN public.service_technique st
+         ON st.id_service = a.id_service
+       LEFT JOIN public.utilisateur ag
+         ON ag.id_utilisateur = a.id_agent
+
        WHERE s.statut = ANY($1::text[])
        ORDER BY s.date_creation DESC`,
       [STATUTS_VISIBLES]
     );
+
     return res.json({ signalements: rows });
   } catch (error) {
-    return envoyerErreur(res, error, "Impossible de récupérer les signalements.");
+    return envoyerErreur(
+      res,
+      error,
+      "Impossible de récupérer les signalements."
+    );
   }
 }
+
 
 async function listerServices(req, res) {
   try {
