@@ -1,0 +1,89 @@
+/* =====================================
+   ACTIONS DE GESTION DES UTILISATEURS
+===================================== */
+
+.user-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 14px;
+  width: 100%;
+}
+
+.user-actions label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.user-role-select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 13px;
+}
+
+.user-action-button {
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 9px;
+  background: #2563eb;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.user-action-button.warning {
+  background: #f59e0b;
+  color: #ffffff;
+}
+
+.user-action-button.danger {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.user-action-button:disabled,
+.user-role-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.users-feedback {
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.users-feedback.success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.users-feedback.error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.users-current-user {
+  margin-top: 12px;
+  padding: 9px;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 12px;
+}
+
+.users-action-loading {
+  color: #64748b;
+  font-size: 12px;
+}

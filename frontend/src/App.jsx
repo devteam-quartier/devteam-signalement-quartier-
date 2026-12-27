@@ -6,6 +6,9 @@ import Map from "./pages/Map";
 import CreateReport from "./pages/CreateReport";
 import MyReports from "./pages/MyReports";
 import Dashboard from "./pages/Dashboard";
+import Admin from "./pages/Admin";
+import Users from "./pages/Users";
+
 
 import Notifications from "./pages/Notifications";
 
@@ -26,6 +29,9 @@ function App() {
         <Route path="/reports/:id" element={<ReportDetails />} />
         <Route path="/create-report" element={<CreateReport />} />
         <Route path="/notifications" element={<Notifications />} />
+        <Route path="/admin/categories" element={<Admin />} />
+        <Route path="/admin/users" element={<Users />} />
+        
         
 
       </Routes>
