@@ -16,6 +16,7 @@ const {
 
 const verifierToken = require("../middlewares/authMiddleware");
 const upload = require("../middlewares/reportUploadMiddleware");
+const compteActif = require("../middlewares/compteActifMiddleware");
 
 // Signalements publics pour la carte
 router.get("/carte", getMapReports);
@@ -33,7 +34,7 @@ router.get("/:id", verifierToken, getPublicReport);
 
 // Commentaires publics
 router.get("/:id/commentaires", verifierToken, getPublicComments);
-router.post("/:id/commentaires", verifierToken, createPublicComment);
+router.post("/:id/commentaires", verifierToken, compteActif, createPublicComment);
 
 // Soutiens
 router.get("/:id/soutien", verifierToken, getSupportInfo);
@@ -43,6 +44,7 @@ router.post("/:id/soutien", verifierToken, toggleSupport);
 router.post(
   "/",
   verifierToken,
+  compteActif,
   upload.single("photo"),
   createReport
 );

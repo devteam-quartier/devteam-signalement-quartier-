@@ -22,6 +22,19 @@ import Suivi from "./pages/responsable/Suivi";
 import Statistiques from "./pages/responsable/Statistiques";
 import Detail from "./pages/responsable/Detail";
 
+// Espace modérateur
+import ModerationLayout from "./layouts/ModerationLayout";
+import TableauDeBord from "./pages/moderation/TableauDeBord";
+import FileModeration from "./pages/moderation/FileModeration";
+import Verification from "./pages/moderation/Verification";
+import Photos from "./pages/moderation/Photos";
+import Commentaires from "./pages/moderation/Commentaires";
+import ContenusSignales from "./pages/moderation/ContenusSignales";
+import Doublons from "./pages/moderation/Doublons";
+import Historique from "./pages/moderation/Historique";
+import NotificationsModeration from "./pages/moderation/Notifications";
+import MonProfil from "./pages/moderation/MonProfil";
+
 function PageRole({ role }) {
   return (
     <main style={{ padding: "40px", textAlign: "center" }}>
@@ -132,10 +145,21 @@ function App() {
             path="/moderateur"
             element={
               <ProtectedRoute allowedRoles={["MODERATEUR"]}>
-                <PageRole role="modérateur" />
+                <ModerationLayout />
               </ProtectedRoute>
             }
-          />
+          >
+            <Route index element={<TableauDeBord />} />
+            <Route path="file" element={<FileModeration />} />
+            <Route path="signalements/:id" element={<Verification />} />
+            <Route path="photos" element={<Photos />} />
+            <Route path="commentaires" element={<Commentaires />} />
+            <Route path="contenus-signales" element={<ContenusSignales />} />
+            <Route path="doublons" element={<Doublons />} />
+            <Route path="historique" element={<Historique />} />
+            <Route path="notifications" element={<NotificationsModeration />} />
+            <Route path="profil" element={<MonProfil />} />
+          </Route>
 
           {/* Espace agent technique */}
           <Route

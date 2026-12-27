@@ -43,6 +43,13 @@ function Notifications() {
     }
   };
 
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    const minuteur = setInterval(() => setTick((v) => v + 1), 10000);
+    return () => clearInterval(minuteur);
+  }, []);
+
   useEffect(() => {
     let actif = true;
 
@@ -71,7 +78,7 @@ function Notifications() {
     return () => {
       actif = false;
     };
-  }, []);
+  }, [tick]);
 
   const notificationsNonLues = notifications.filter(
     (notification) => !notification.lu
