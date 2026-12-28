@@ -1,7 +1,5 @@
-
 /* =====================================
    ADMIN - MON QUARTIER
-   VERSION MOBILE
 ===================================== */
 
 :root {
@@ -15,9 +13,7 @@
   --admin-white: #FFFFFF;
 }
 
-/* =====================================
-   APERCU TELEPHONE
-===================================== */
+/* APERCU TELEPHONE */
 
 .admin-phone-preview {
   min-height: 100vh;
@@ -38,7 +34,7 @@
   width: 390px;
   height: 820px;
   max-height: 95vh;
-  background: var(--admin-white);
+  background: white;
   border: 8px solid #1E293B;
   border-radius: 38px;
   overflow: hidden;
@@ -49,9 +45,7 @@
   box-sizing: border-box;
 }
 
-/* =====================================
-   BARRE SUPERIEURE
-===================================== */
+/* BARRE SUPERIEURE */
 
 .admin-topbar {
   min-height: 66px;
@@ -61,7 +55,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 0 14px;
-  background: var(--admin-white);
+  background: white;
   border-bottom: 1px solid var(--admin-border);
   z-index: 5;
 }
@@ -131,9 +125,7 @@
   font-weight: 700;
 }
 
-/* =====================================
-   CONTENU PRINCIPAL
-===================================== */
+/* CONTENU PRINCIPAL */
 
 .admin-main {
   flex: 1;
@@ -160,9 +152,7 @@
   margin-bottom: 17px;
 }
 
-/* =====================================
-   TITRE DE PAGE
-===================================== */
+/* TITRE DE PAGE */
 
 .admin-page-heading {
   display: flex;
@@ -179,37 +169,49 @@
   letter-spacing: 1px;
 }
 
-.admin-page-heading h2 {
-  margin: 5px 0 6px;
-  color: var(--admin-text);
-  font-size: 23px;
-  font-weight: 700;
+/* Titre spécifique à la page catégories */
+
+.admin-categories-heading {
+  gap: 12px;
+  margin-bottom: 20px;
 }
 
-.admin-page-heading p {
+.admin-categories-title {
+  width: 100%;
+  min-width: 0;
+}
+
+.admin-categories-title h2 {
+  margin: 6px 0;
+  color: var(--admin-text);
+  font-size: 19px;
+  font-weight: 700;
+  white-space: nowrap;
+  letter-spacing: -0.4px;
+}
+
+.admin-categories-title p {
   margin: 0;
   color: var(--admin-secondary);
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: 11px;
+  line-height: 1.5;
 }
 
-/* =====================================
-   BOUTON AJOUTER
-===================================== */
+/* BOUTON AJOUTER */
 
 .admin-add-button {
-  width: 100%;
-  min-height: 43px;
+  width: auto;
+  min-height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 10px 14px;
+  gap: 7px;
+  padding: 9px 13px;
   border: none;
-  border-radius: 10px;
+  border-radius: 9px;
   background: var(--admin-primary);
   color: white;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 3px 8px rgba(37, 99, 235, 0.16);
@@ -221,12 +223,41 @@
 }
 
 .admin-add-button span {
-  font-size: 20px;
+  font-size: 19px;
+  line-height: 1;
 }
 
-/* =====================================
-   STATISTIQUE CATEGORIES
-===================================== */
+/* MESSAGES */
+
+.admin-error-message,
+.admin-success-message {
+  padding: 10px 12px;
+  margin-bottom: 13px;
+  border-radius: 9px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.admin-error-message {
+  border: 1px solid #FECACA;
+  background: #FEF2F2;
+  color: #B91C1C;
+}
+
+.admin-success-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #BBF7D0;
+  background: #F0FDF4;
+  color: #15803D;
+}
+
+.admin-success-message span {
+  font-weight: 700;
+}
+
+/* STATISTIQUE CATEGORIES */
 
 .admin-category-summary {
   min-height: 76px;
@@ -243,6 +274,7 @@
 .admin-summary-icon {
   width: 43px;
   height: 43px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -268,9 +300,7 @@
   font-size: 22px;
 }
 
-/* =====================================
-   LISTE DES CATEGORIES
-===================================== */
+/* LISTE DES CATEGORIES */
 
 .admin-category-section {
   width: 100%;
@@ -302,9 +332,7 @@
   gap: 12px;
 }
 
-/* =====================================
-   CARTE CATEGORIE
-===================================== */
+/* CARTE CATEGORIE */
 
 .admin-category-card {
   width: 100%;
@@ -313,6 +341,12 @@
   border-radius: 13px;
   background: white;
   box-shadow: 0 2px 7px rgba(30, 58, 138, 0.04);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.admin-category-card:hover {
+  border-color: #BFDBFE;
+  box-shadow: 0 3px 10px rgba(30, 58, 138, 0.07);
 }
 
 .admin-card-header {
@@ -322,15 +356,15 @@
 }
 
 .admin-category-icon {
-  width: 45px;
-  height: 45px;
+  width: 43px;
+  height: 43px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 11px;
   background: var(--admin-light);
-  font-size: 24px;
+  font-size: 23px;
 }
 
 .admin-card-title {
@@ -339,17 +373,39 @@
 }
 
 .admin-card-title h3 {
-  margin: 0 0 5px;
+  margin: 0 0 6px;
   color: var(--admin-text);
   font-size: 13px;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 
-.admin-card-title span {
-  color: var(--admin-secondary);
+/* STATUT */
+
+.admin-category-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: 10px;
+  font-weight: 600;
 }
+
+.admin-category-status.active {
+  color: #15803D;
+}
+
+.admin-category-status.inactive {
+  color: #B45309;
+}
+
+.admin-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ACTIONS */
 
 .admin-actions {
   display: flex;
@@ -367,6 +423,7 @@
   border-radius: 8px;
   font-size: 13px;
   cursor: pointer;
+  transition: background 0.2s;
 }
 
 .admin-edit-button {
@@ -391,9 +448,7 @@
   background: var(--admin-border);
 }
 
-/* =====================================
-   DETAILS DE LA CARTE
-===================================== */
+/* DETAILS */
 
 .admin-card-details {
   display: flex;
@@ -409,8 +464,9 @@
   display: block;
   margin-bottom: 5px;
   color: var(--admin-secondary);
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
 }
 
 .admin-detail-item p {
@@ -421,29 +477,48 @@
   overflow-wrap: anywhere;
 }
 
-.admin-detail-row {
-  display: grid;
-  grid-template-columns: 1fr 0.7fr;
-  gap: 10px;
+/* CHARGEMENT */
+
+.admin-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 25px 10px;
+  color: var(--admin-secondary);
+  font-size: 11px;
 }
 
-/* =====================================
-   ETAT VIDE
-===================================== */
+.admin-loading-spinner {
+  width: 17px;
+  height: 17px;
+  border: 2px solid #DBEAFE;
+  border-top-color: var(--admin-primary);
+  border-radius: 50%;
+  animation: adminSpin 0.8s linear infinite;
+}
+
+@keyframes adminSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ETAT VIDE */
 
 .admin-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 35px 15px;
+  padding: 30px 15px;
   border: 1px dashed #CBD5E1;
   border-radius: 13px;
   background: white;
   text-align: center;
 }
 
-.admin-empty span {
+.admin-empty > span {
   font-size: 32px;
   margin-bottom: 10px;
 }
@@ -455,14 +530,24 @@
 }
 
 .admin-empty p {
-  margin: 0;
+  margin: 0 0 14px;
   color: var(--admin-secondary);
   font-size: 11px;
 }
 
-/* =====================================
-   MENU COULISSANT
-===================================== */
+.admin-empty-add {
+  min-height: 35px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background: var(--admin-light);
+  color: var(--admin-primary);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* MENU COULISSANT */
 
 .admin-menu-overlay {
   position: absolute;
@@ -575,9 +660,7 @@
   font-size: 9px;
 }
 
-/* =====================================
-   MODALE
-===================================== */
+/* MODALE */
 
 .admin-modal-overlay {
   position: absolute;
@@ -649,7 +732,9 @@
   font-weight: 600;
 }
 
-.admin-modal input {
+.admin-modal input,
+.admin-modal textarea,
+.admin-modal select {
   width: 100%;
   min-height: 41px;
   padding: 10px 11px;
@@ -662,7 +747,15 @@
   font-size: 12px;
 }
 
-.admin-modal input:focus {
+.admin-modal textarea {
+  min-height: 80px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.admin-modal input:focus,
+.admin-modal textarea:focus,
+.admin-modal select:focus {
   border-color: var(--admin-primary);
   box-shadow: 0 0 0 3px #DBEAFE;
 }
@@ -683,6 +776,12 @@
   cursor: pointer;
 }
 
+.admin-modal-actions button:disabled,
+.admin-modal-close:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .admin-cancel-button {
   background: #F1F5F9;
   color: #334155;
@@ -697,9 +796,7 @@
   background: var(--admin-hover);
 }
 
-/* =====================================
-   PETITS ECRANS
-===================================== */
+/* PETITS ECRANS */
 
 @media (max-width: 480px) {
   .admin-phone-preview {
@@ -719,13 +816,15 @@
   }
 }
 
-/* =====================================
-   TRES PETITS ECRANS
-===================================== */
+/* TRES PETITS ECRANS */
 
 @media (max-width: 350px) {
   .admin-main {
     padding: 14px 10px 20px;
+  }
+
+  .admin-categories-title h2 {
+    font-size: 17px;
   }
 
   .admin-card-header {
@@ -750,9 +849,5 @@
     width: 27px;
     height: 27px;
     font-size: 11px;
-  }
-
-  .admin-detail-row {
-    grid-template-columns: 1fr;
   }
 }

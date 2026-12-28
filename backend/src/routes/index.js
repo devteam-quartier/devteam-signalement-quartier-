@@ -7,6 +7,9 @@ const authRoutes = require("./authRoutes");
 const reportRoutes = require("./reportRoutes");
 const notificationRoutes = require("./notificationRoutes");
 
+const quartierRoutes = require("./quartierRoutes");
+const userRoutes = require("./userRoutes");
+
 // Vérifier l'API et la connexion à PostgreSQL
 router.get("/health", async (req, res) => {
   try {
@@ -38,5 +41,11 @@ router.use("/signalements", reportRoutes);
 
 // Routes des notifications
 router.use("/notifications", notificationRoutes);
+
+//routes des quartiers 
+router.use("/quartiers", quartierRoutes);
+
+//routes des utilisateurs 
+router.use("/users", userRoutes);
 
 module.exports = router;

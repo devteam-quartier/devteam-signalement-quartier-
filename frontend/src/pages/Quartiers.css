@@ -1,0 +1,578 @@
+
+/* =====================================
+   TITRE DE LA PAGE
+===================================== */
+
+.quartiers-page-heading {
+  margin: 12px 0 15px;
+}
+
+.quartiers-page-heading h2 {
+  margin: 0;
+  color: #25344D;
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+  letter-spacing: -0.4px;
+}
+
+.quartiers-page-heading p {
+  margin: 5px 0 0;
+  color: #718096;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+/* =====================================
+   STATISTIQUES HORIZONTALES COMPACTES
+===================================== */
+
+.quartiers-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin: 12px 0 17px;
+}
+
+.quartiers-stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 88px;
+  padding: 9px 4px;
+  box-sizing: border-box;
+  border: 1px solid #E7ECF4;
+  border-radius: 9px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 4px rgba(30, 50, 80, 0.035);
+  text-align: center;
+}
+
+.quartiers-stat-icon {
+  width: 29px;
+  height: 29px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #EAF0FA;
+  color: #3157A4;
+  font-size: 16px;
+}
+
+.quartiers-stat-icon.green {
+  background: #E6F5EC;
+  color: #23834C;
+}
+
+.quartiers-stat-icon.orange {
+  background: #FFF4DF;
+  color: #A66B08;
+}
+
+.quartiers-stat-card span {
+  display: block;
+  min-height: 22px;
+  color: #718096;
+  font-size: 8px;
+  line-height: 1.3;
+}
+
+.quartiers-stat-card strong {
+  color: #25344D;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+
+/* =====================================
+   EN-TÊTE DE LA LISTE
+===================================== */
+
+.quartiers-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 17px 0 12px;
+}
+
+.quartiers-heading h3 {
+  margin: 0 0 4px;
+  color: #25344D;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.quartiers-heading span {
+  color: #8793A5;
+  font-size: 10px;
+}
+
+/* BOUTON AJOUTER */
+
+.quartiers-add-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 0;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 7px;
+  background: #3157A4;
+  color: white;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.quartiers-add-button:hover {
+  background: #244580;
+}
+
+/* =====================================
+   RECHERCHE ET FILTRE
+===================================== */
+
+.quartiers-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 9px;
+  padding: 0 11px;
+  border: 1px solid #E4E9F1;
+  border-radius: 8px;
+  background: #FFFFFF;
+}
+
+.quartiers-search:focus-within {
+  border-color: #8EA9D5;
+}
+
+.quartiers-search span {
+  color: #8290A4;
+  font-size: 20px;
+}
+
+.quartiers-search input {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #25344D;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11px;
+}
+
+.quartiers-search input::placeholder {
+  color: #A0AABA;
+}
+
+.quartiers-filter {
+  width: 100%;
+  height: 36px;
+  margin-bottom: 13px;
+  padding: 0 10px;
+  border: 1px solid #E4E9F1;
+  border-radius: 8px;
+  outline: none;
+  background: #FFFFFF;
+  color: #52627A;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11px;
+}
+
+.quartiers-filter:focus {
+  border-color: #8EA9D5;
+}
+
+/* =====================================
+   TABLEAU
+===================================== */
+
+.quartiers-table-container {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #E6EAF1;
+  border-radius: 10px;
+  background: #FFFFFF;
+}
+
+.quartiers-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.quartiers-table thead {
+  background: #F1F4F9;
+}
+
+.quartiers-table th {
+  padding: 11px 5px;
+  color: #52627A;
+  font-size: 9px;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.quartiers-table th:first-child {
+  width: 39%;
+  padding-left: 9px;
+}
+
+.quartiers-table th:nth-child(2) {
+  width: 25%;
+}
+
+.quartiers-table th:last-child {
+  width: 36%;
+  text-align: center;
+}
+
+.quartiers-table td {
+  padding: 11px 5px;
+  border-top: 1px solid #EDF0F5;
+  color: #334155;
+  font-size: 10px;
+  vertical-align: middle;
+}
+
+.quartiers-table td:first-child {
+  padding-left: 9px;
+}
+
+.quartiers-table tbody tr:hover {
+  background: #F8FAFD;
+}
+
+/* NOM DU QUARTIER */
+
+.quartier-name-cell {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.quartier-small-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 23px;
+  height: 23px;
+  margin-right: 4px;
+  border-radius: 6px;
+  background: #EAF0FA;
+  color: #3157A4;
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+/* =====================================
+   STATUT
+===================================== */
+
+.quartier-status {
+  display: inline-block;
+  padding: 5px 7px;
+  border-radius: 20px;
+  font-size: 8px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.quartier-status.active {
+  background: #E6F5EC;
+  color: #23834C;
+}
+
+.quartier-status.inactive {
+  background: #FCEBEC;
+  color: #C24148;
+}
+
+/* =====================================
+   ACTIONS COMPACTES
+===================================== */
+
+.quartier-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.quartier-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  min-width: 25px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.quartier-icon-button.edit {
+  background: #EAF0FA;
+  color: #3157A4;
+  border-color: #D9E4F5;
+}
+
+.quartier-icon-button.edit:hover {
+  background: #D9E4F5;
+}
+
+.quartier-icon-button.toggle {
+  background: #FFF5DF;
+  color: #A66B08;
+  border-color: #F5E5BD;
+}
+
+.quartier-icon-button.toggle:hover {
+  background: #FCEBC2;
+}
+
+.quartier-icon-button.delete {
+  background: #FCEBEC;
+  color: #C24148;
+  border-color: #F4D4D6;
+  font-size: 18px;
+}
+
+.quartier-icon-button.delete:hover {
+  background: #F7D9DB;
+}
+
+/* =====================================
+   AUCUN QUARTIER
+===================================== */
+
+.quartiers-empty {
+  padding: 25px 12px;
+  text-align: center;
+  background: #FAFBFD;
+}
+
+.quartiers-empty > span {
+  color: #3157A4;
+  font-size: 30px;
+}
+
+.quartiers-empty h3 {
+  margin: 10px 0 6px;
+  color: #25344D;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.quartiers-empty p {
+  color: #718096;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.quartiers-empty button {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 7px;
+  background: #3157A4;
+  color: white;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+/* =====================================
+   CHARGEMENT
+===================================== */
+
+.quartiers-loading {
+  padding: 22px 10px;
+  text-align: center;
+  color: #718096;
+  font-size: 11px;
+}
+
+/* =====================================
+   INFORMATIONS
+===================================== */
+
+.quartiers-info {
+  margin-top: 15px;
+  padding: 10px;
+  border: 1px solid #E3EAF5;
+  border-radius: 9px;
+  background: #F3F6FB;
+  color: #718096;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+/* =====================================
+   MESSAGES
+===================================== */
+
+.quartiers-message {
+  margin: 9px 0;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.quartiers-message.success {
+  background: #E6F5EC;
+  color: #23834C;
+}
+
+.quartiers-message.error {
+  background: #FCEBEC;
+  color: #B4232D;
+}
+
+/* =====================================
+   MODALE
+===================================== */
+
+.quartiers-modal-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  background: rgba(15, 23, 42, 0.58);
+}
+
+.quartiers-modal {
+  width: 100%;
+  max-height: 90%;
+  overflow-y: auto;
+  padding: 18px;
+  border-radius: 15px;
+  background: #FFFFFF;
+  box-shadow: 0 15px 40px rgba(15, 23, 42, 0.2);
+}
+
+.quartiers-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 17px;
+}
+
+.quartiers-modal-header span {
+  color: #3157A4;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.quartiers-modal-header h3 {
+  margin: 6px 0 0;
+  color: #25344D;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.quartiers-modal-header button {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 7px;
+  background: #F1F4F8;
+  color: #52627A;
+  cursor: pointer;
+}
+
+.quartiers-modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.quartiers-modal form > label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #52627A;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.quartiers-modal input,
+.quartiers-modal textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  outline: none;
+  background: #FFFFFF;
+  color: #25344D;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+}
+
+.quartiers-modal textarea {
+  resize: vertical;
+}
+
+.quartiers-modal input:focus,
+.quartiers-modal textarea:focus {
+  border-color: #6689C3;
+  box-shadow: 0 0 0 2px #EAF0FA;
+}
+
+/* ACTIONS MODALE */
+
+.quartiers-modal-actions {
+  display: flex;
+  gap: 9px;
+  margin-top: 7px;
+}
+
+.quartiers-modal-actions button {
+  flex: 1;
+  min-height: 39px;
+  border: none;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.quartiers-modal-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.quartiers-cancel-button {
+  background: #F1F4F8;
+  color: #52627A;
+}
+
+.quartiers-save-button {
+  background: #3157A4;
+  color: #FFFFFF;
+}
+
+.quartiers-save-button:hover {
+  background: #244580;
+}

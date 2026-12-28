@@ -10,6 +10,11 @@ import CreateReport from "./pages/CreateReport";
 import MyReports from "./pages/MyReports";
 import Notifications from "./pages/Notifications";
 import ReportDetails from "./pages/ReportDetails";
+import Admin from "./pages/Admin";
+import Users from "./pages/Users";
+import Services from "./pages/Services";
+import AdminDashboard from "./pages/AdminDashboard";
+import Quartiers from "./pages/Quartiers";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -38,6 +43,13 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/map" element={<Map />} />
+
+          <Route path="/administrateur" element={<AdminDashboard />} />
+          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/users" element={<Users />} />
+          <Route path="/admin/services" element={<Services />} />
+          <Route path="/admin/categories" element={<Admin />} />
+          <Route path="/admin/districts" element={<Quartiers />} />
 
           {/* Espace citoyen */}
           <Route
@@ -133,15 +145,9 @@ function App() {
             }
           />
 
-          {/* Espace administrateur */}
-          <Route
-            path="/administrateur"
-            element={
-              <ProtectedRoute allowedRoles={["ADMINISTRATEUR"]}>
-                <PageRole role="administrateur" />
-              </ProtectedRoute>
-            }
-          />
+         {/* TEST TEMPORAIRE ADMIN - SANS CONNEXION */}
+             <Route path="/administrateur" element={<Admin />} />
+               <Route path="/admin" element={<Admin />} />
 
           {/* Route inconnue */}
           <Route

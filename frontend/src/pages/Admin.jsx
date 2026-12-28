@@ -1,21 +1,9 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./Admin.css";
+import AdminSidebar from "../components/AdminSidebar";
 
 const API_URL = "http://localhost:5000/api/categories";
-
-const menuItems = [
-  { icon: "📊", label: "Tableau de bord", path: "/admin" },
-  { icon: "👥", label: "Utilisateurs", path: "/admin/users" },
-  { icon: "⚙️", label: "Services", path: "/admin/services" },
-  { icon: "▦", label: "Catégories", path: "/admin/categories" },
-  { icon: "📍", label: "Quartiers", path: "/admin/districts" },
-  { icon: "🛡️", label: "Règles", path: "/admin/rules" },
-  { icon: "📢", label: "Annonces", path: "/admin/announcements" },
-  { icon: "📋", label: "Audit", path: "/admin/audit" },
-  { icon: "⚙️", label: "Paramètres", path: "/admin/settings" },
-];
 
 const getIcon = (name = "") => {
   const icons = {
@@ -71,10 +59,14 @@ function Admin() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Impossible de charger les catégories");
+        throw new Error(
+          data.message || "Impossible de charger les catégories."
+        );
       }
 
-      setCategories(data);
+      setCategories(
+        Array.isArray(data) ? data : data.categories || []
+      );
     } catch (err) {
       setError(err.message);
     } finally {
@@ -151,7 +143,9 @@ function Admin() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Erreur lors de l'enregistrement");
+        throw new Error(
+          data.message || "Erreur lors de l'enregistrement."
+        );
       }
 
       setShowModal(false);
@@ -189,7 +183,9 @@ function Admin() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Erreur lors de la suppression");
+        throw new Error(
+          data.message || "Erreur lors de la suppression."
+        );
       }
 
       setSuccess("Catégorie supprimée avec succès.");
@@ -202,7 +198,6 @@ function Admin() {
   return (
     <div className="admin-phone-preview">
       <div className="admin-phone-screen">
-
         <header className="admin-topbar">
           <button
             type="button"
@@ -228,69 +223,22 @@ function Admin() {
           </Link>
         </header>
 
-        {menuOpen && (
-          <div
-            className="admin-menu-overlay"
-            onClick={() => setMenuOpen(false)}
-          >
-            <aside
-              className="admin-sidebar"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="admin-sidebar-header">
-                <div>
-                  <div className="admin-brand-icon">📍</div>
-                  <h2>Mon Quartier</h2>
-                  <p>Espace administrateur</p>
-                </div>
-
-                <button
-                  type="button"
-                  className="admin-menu-close"
-                  onClick={() => setMenuOpen(false)}
-                  aria-label="Fermer le menu"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <nav className="admin-menu">
-                {menuItems.map((item) => (
-                  <Link
-                    key={item.label}
-                    to={item.path}
-                    className={
-                      item.label === "Catégories"
-                        ? "admin-menu-item active"
-                        : "admin-menu-item"
-                    }
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    <span className="admin-menu-icon">{item.icon}</span>
-                    <span>{item.label}</span>
-                  </Link>
-                ))}
-              </nav>
-
-              <div className="admin-sidebar-footer">
-                MON QUARTIER © 2026
-              </div>
-            </aside>
-          </div>
-        )}
+        <AdminSidebar
+          menuOpen={menuOpen}
+          onClose={() => setMenuOpen(false)}
+        />
 
         <main className="admin-main">
           <div className="admin-breadcrumb">
             Administration / Catégories
           </div>
 
-          <section className="admin-page-heading">
-            <div>
+          <section className="admin-page-heading admin-categories-heading">
+            <div className="admin-categories-title">
               <span className="admin-section-label">GESTION</span>
-              <h2>Catégories</h2>
+              <h2>Gestion des catégories</h2>
               <p>
-                Gérez les types de problèmes signalés
-                dans votre quartier.
+                Gérez les types de problèmes signalés dans votre quartier.
               </p>
             </div>
 
@@ -300,11 +248,11 @@ function Admin() {
               onClick={openNewCategory}
             >
               <span>＋</span>
-              Nouvelle catégorie
+              Ajouter une catégorie
             </button>
           </section>
 
-          {error && (
+          {error && !showModal && (
             <div className="admin-error-message">
               {error}
             </div>
@@ -312,12 +260,14 @@ function Admin() {
 
           {success && (
             <div className="admin-success-message">
+              <span>✓</span>
               {success}
             </div>
           )}
 
           <section className="admin-category-summary">
             <div className="admin-summary-icon">▦</div>
+
             <div>
               <span>Catégories enregistrées</span>
               <strong>{categories.length}</strong>
@@ -332,7 +282,10 @@ function Admin() {
 
             <div className="admin-category-list">
               {loading ? (
-                <p>Chargement des catégories...</p>
+                <div className="admin-loading">
+                  <span className="admin-loading-spinner"></span>
+                  Chargement des catégories...
+                </div>
               ) : (
                 <>
                   {categories.map((category) => (
@@ -347,8 +300,16 @@ function Admin() {
 
                         <div className="admin-card-title">
                           <h3>{category.nom_categorie}</h3>
-                          <span>
-                            {category.actif ? "Catégorie active" : "Catégorie inactive"}
+
+                          <span
+                            className={
+                              category.actif
+                                ? "admin-category-status active"
+                                : "admin-category-status inactive"
+                            }
+                          >
+                            <span className="admin-status-dot"></span>
+                            {category.actif ? "Active" : "Inactive"}
                           </span>
                         </div>
 
@@ -368,7 +329,9 @@ function Admin() {
                             className="admin-delete-button"
                             title="Supprimer"
                             aria-label={`Supprimer ${category.nom_categorie}`}
-                            onClick={() => deleteCategory(category.id_categorie)}
+                            onClick={() =>
+                              deleteCategory(category.id_categorie)
+                            }
                           >
                             🗑️
                           </button>
@@ -380,9 +343,11 @@ function Admin() {
                       <div className="admin-card-details">
                         <div className="admin-detail-item">
                           <span className="admin-detail-label">
-                            Description
+                            DESCRIPTION
                           </span>
-                          <p>{category.description || "Non définie"}</p>
+                          <p>
+                            {category.description || "Aucune description définie."}
+                          </p>
                         </div>
                       </div>
                     </article>
@@ -392,7 +357,16 @@ function Admin() {
                     <div className="admin-empty">
                       <span>📂</span>
                       <h3>Aucune catégorie</h3>
-                      <p>Ajoutez une catégorie pour commencer.</p>
+                      <p>
+                        Aucune catégorie n'est encore enregistrée.
+                      </p>
+                      <button
+                        type="button"
+                        className="admin-empty-add"
+                        onClick={openNewCategory}
+                      >
+                        ＋ Ajouter une catégorie
+                      </button>
                     </div>
                   )}
                 </>
@@ -419,6 +393,7 @@ function Admin() {
                   onClick={() => setShowModal(false)}
                   className="admin-modal-close"
                   aria-label="Fermer"
+                  disabled={saving}
                 >
                   ✕
                 </button>
@@ -468,7 +443,9 @@ function Admin() {
               )}
 
               {error && (
-                <div className="admin-error-message">{error}</div>
+                <div className="admin-error-message">
+                  {error}
+                </div>
               )}
 
               <div className="admin-modal-actions">
