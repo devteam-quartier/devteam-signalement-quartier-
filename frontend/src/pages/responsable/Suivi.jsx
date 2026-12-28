@@ -1,36 +1,49 @@
 import { Link } from "react-router-dom";
 import useSignalements from "../../hooks/useSignalements";
+import { Badge, Entete, Vide } from "../../components/moderation/UI";
+import { date, libelle } from "../../components/moderation/formats";
 
-const LIBELLES = { PRIS_EN_CHARGE: "Pris en charge", EN_COURS: "En cours", RESOLU: "Résolu" };
+function Tableau({ lignes, vide }) {
+  return (
+    <div className="mod-table">
+      <table>
+        <thead><tr>
+          {["Signalement", "Service", "Agent", "Priorité", "Délai", "Statut", "Actions"].map((t) => <th key={t}>{t}</th>)}
+        </tr></thead>
+        <tbody>
+          {lignes.map((x) => (
+            <tr key={x.id} className={x.enRetard ? "urgent" : ""}>
+              <td><strong>{x.titre}</strong></td>
+              <td>{x.service}</td>
+              <td>{x.agent}</td>
+              <td>{libelle(x.priorite)}</td>
+              <td>{date(x.delai)}</td>
+              <td>{x.enRetard ? <Badge code="REJETE" texte="En retard" /> : <Badge code={x.statut} />}</td>
+              <td><Link className="mod-btn" to={`/responsable/signalements/${x.id}`}>Examiner</Link></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {!lignes.length && <Vide texte={vide} />}
+    </div>
+  );
+}
 
 export default function Suivi() {
   const liste = useSignalements();
-  if (!liste) return <p>Chargement...</p>;
-  const tableau = (lignes) => (
-    <ul className="sig-liste">
-      {lignes.map((x) => (
-        <li key={x.id}>
-          <Link to={`/responsable/signalements/${x.id}`}>
-            <span className="sig-texte">
-              <strong>{x.titre}</strong>
-              <small>{x.service}, {x.agent}</small>
-              <small>Priorité {x.priorite.toLowerCase()}, délai {x.delai}</small>
-            </span>
-            <span className={`sig-badge st-${x.statut} ${x.enRetard ? "resp-retard" : ""}`}>
-              {x.enRetard ? "En retard" : LIBELLES[x.statut]}
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
   return (
     <>
-      <h2>Interventions en cours</h2>
-      {tableau(liste.filter((x) => ["PRIS_EN_CHARGE", "EN_COURS"].includes(x.statut))
-        .sort((a, b) => a.delai.localeCompare(b.delai)))}
-      <h2>Historique</h2>
-      {tableau(liste.filter((x) => x.statut === "RESOLU"))}
+      <Entete titre="Suivi des délais" sousTitre="Interventions en cours et terminées" />
+      {!liste ? <p className="mod-vide">Chargement…</p> : (
+        <>
+          <h2>Interventions en cours</h2>
+          <Tableau vide="Aucune intervention en cours."
+            lignes={liste.filter((x) => ["PRIS_EN_CHARGE", "EN_COURS"].includes(x.statut))
+              .sort((a, b) => a.delai.localeCompare(b.delai))} />
+          <h2>Historique</h2>
+          <Tableau vide="Aucune intervention terminée." lignes={liste.filter((x) => x.statut === "RESOLU")} />
+        </>
+      )}
     </>
   );
 }

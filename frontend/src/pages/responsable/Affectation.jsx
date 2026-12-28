@@ -2,16 +2,17 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import useSignalements from "../../hooks/useSignalements";
 import { affecter, listerServices, PRIORITES } from "../../services/responsableService";
-import "./Affectation.css";
+import { Entete, Vide } from "../../components/moderation/UI";
+import { libelle } from "../../components/moderation/formats";
 
 const LIBELLES = { BASSE: "Basse", MOYENNE: "Normale", HAUTE: "Haute", URGENTE: "Critique" };
 
 export default function Affectation() {
   const id = Number(useParams().id);
   const liste = useSignalements();
-  if (!liste) return <p>Chargement...</p>;
+  if (!liste) return <p className="mod-vide">Chargement…</p>;
   const demande = liste.find((x) => x.id === id && ["VALIDE", "PRIS_EN_CHARGE"].includes(x.statut));
-  if (!demande) return <p>Cette demande ne peut pas être affectée.</p>;
+  if (!demande) return <Vide texte="Cette demande ne peut pas être affectée." />;
   return <Formulaire key={id} demande={demande} />;
 }
 
@@ -58,50 +59,57 @@ function Formulaire({ demande }) {
   };
 
   return (
-    <form className="aff" onSubmit={envoyer}>
-      <div className="aff-titre">
-        <button type="button" onClick={() => navigate(-1)} aria-label="Retour">←</button>
-        <h2>Affecter le signalement</h2>
+    <>
+      <button type="button" className="mod-btn" style={{ alignSelf: "flex-start" }} onClick={() => navigate(-1)}>Retour</button>
+      <Entete titre="Affecter le signalement" sousTitre="Choisissez le service, la priorité et le délai" />
+      <div className="mod-large">
+        <form className="mod-carte" onSubmit={envoyer}>
+          <label className="mod-champ">
+            <span>Service responsable</span>
+            {chargement ? <p className="mod-doux">Chargement des services…</p> : (
+              <select value={form.id_service} required onChange={(e) => setForm({ ...form, id_service: e.target.value })}>
+                <option value="">Choisir un service</option>
+                {services.map((s) => <option key={s.id_service} value={s.id_service}>{s.nom_service}{s.agent_disponible ? "" : " — aucun agent associé"}</option>)}
+              </select>
+            )}
+          </label>
+          {serviceChoisi && (
+            <p className="mod-message">
+              {serviceChoisi.agent_disponible
+                ? `Agent associé : ${[serviceChoisi.agent_prenom, serviceChoisi.agent_nom].filter(Boolean).join(" ")}`
+                : "Aucun agent technique actif n'est encore associé à ce service."}
+            </p>
+          )}
+
+          <div className="mod-champ">
+            <span>Priorité</span>
+            <div className="mod-onglets">
+              {PRIORITES.map((p) => (
+                <button type="button" key={p} aria-pressed={form.priorite === p}
+                  className={`mod-btn ${form.priorite === p ? "actif" : ""}`}
+                  onClick={() => setForm({ ...form, priorite: p })}>{LIBELLES[p]}</button>
+              ))}
+            </div>
+          </div>
+
+          <label className="mod-champ">
+            <span>Délai cible</span>
+            <input type="date" value={form.delai}
+              min={new Date().toISOString().slice(0, 10)}
+              onChange={(e) => setForm({ ...form, delai: e.target.value })} />
+          </label>
+
+          {erreur && <p role="alert" className="mod-message erreur">{erreur}</p>}
+          <button type="submit" className="mod-btn principal" disabled={chargement || envoi || !serviceChoisi?.agent_disponible}>
+            {envoi ? "Enregistrement…" : demande.statut === "VALIDE" ? "Affecter" : "Réaffecter"}
+          </button>
+        </form>
+        <section className="mod-carte">
+          <h2>{demande.titre}</h2>
+          {demande.photo && <img className="mod-grande" src={demande.photo} alt="" style={{ cursor: "default" }} />}
+          <small>{libelle(demande.categorie)}. {demande.quartier}.</small>
+        </section>
       </div>
-      <div className="aff-resume">
-        <div className="aff-photo">{demande.photo ? <img src={demande.photo} alt="" /> : <span className="aff-photo-placeholder" aria-label="Aucune photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-5-5L5 19"/></svg></span>}</div>
-        <div><strong>{demande.titre}</strong><span>{demande.categorie}</span><span>{demande.quartier}</span></div>
-      </div>
-
-      <label htmlFor="service">Service responsable</label>
-      {chargement ? <p>Chargement des services...</p> : (
-        <select id="service" value={form.id_service} required onChange={(e) => setForm({ ...form, id_service: e.target.value })}>
-          <option value="">Choisir un service</option>
-          {services.map((s) => <option key={s.id_service} value={s.id_service}>{s.nom_service}{s.agent_disponible ? "" : " — aucun agent associé"}</option>)}
-        </select>
-      )}
-      {serviceChoisi && (
-        <p className="aff-auto">
-          {serviceChoisi.agent_disponible
-            ? `Agent associé : ${[serviceChoisi.agent_prenom, serviceChoisi.agent_nom].filter(Boolean).join(" ")}`
-            : "Aucun agent technique actif n'est encore associé à ce service."}
-        </p>
-      )}
-
-      <fieldset>
-        <legend>Priorité</legend>
-        <div className="aff-priorites">
-          {PRIORITES.map((p) => (
-            <button type="button" key={p} aria-pressed={form.priorite === p}
-              onClick={() => setForm({ ...form, priorite: p })}>{LIBELLES[p]}</button>
-          ))}
-        </div>
-      </fieldset>
-
-      <label htmlFor="delai">Délai cible</label>
-      <input id="delai" type="date" value={form.delai}
-        min={new Date().toISOString().slice(0, 10)}
-        onChange={(e) => setForm({ ...form, delai: e.target.value })} />
-
-      {erreur && <p role="alert" className="aff-auto">{erreur}</p>}
-      <button type="submit" className="aff-valider" disabled={chargement || envoi || !serviceChoisi?.agent_disponible}>
-        ✓ {envoi ? "Enregistrement..." : demande.statut === "VALIDE" ? "Affecter" : "Réaffecter"}
-      </button>
-    </form>
+    </>
   );
 }

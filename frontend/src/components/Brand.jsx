@@ -1,7 +1,9 @@
 
 import { Link } from "react-router-dom";
 
-function Brand({ compact = false }) {
+function Brand({ compact = false, sansLien = false }) {
+  const Cadre = sansLien ? "div" : Link;
+
   return (
     <>
       <style>{`
@@ -54,7 +56,7 @@ function Brand({ compact = false }) {
         }
       `}</style>
 
-      <Link to="/" className={`brand ${compact ? "brand-compact" : ""}`}>
+      <Cadre {...(!sansLien && { to: "/" })} className={`brand ${compact ? "brand-compact" : ""}`}>
         <span className="brand-mark" aria-hidden="true">
           📍
         </span>
@@ -65,7 +67,7 @@ function Brand({ compact = false }) {
           </span>
 
         </span>
-      </Link>
+      </Cadre>
     </>
   );
 }
