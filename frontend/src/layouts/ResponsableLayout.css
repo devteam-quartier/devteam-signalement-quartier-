@@ -147,3 +147,33 @@
   width: 45px;
   height: 45px;
 }
+
+/* Responsable sur tablette et ordinateur. Les autres espaces ne changent pas. */
+@media (min-width: 600px) {
+  body:has(.resp) { padding: 0; }
+
+  .app-shell:has(.resp) {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    border: none;
+    border-radius: 0;
+    padding-top: 0;
+    box-shadow: none;
+  }
+  .app-shell:has(.resp)::before,
+  .app-shell:has(.resp)::after { display: none; }
+
+  .resp > header,
+  .resp > nav { padding-inline: max(16px, calc((100% - 1100px) / 2)); }
+  .resp main { padding: 24px max(24px, calc((100% - 1100px) / 2)); }
+  .resp .sig-liste { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .resp .notif-panneau { right: 0; }
+  .resp .det-photo { height: 320px; }
+}
+
+@media (min-width: 900px) {
+  .resp .det { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .resp .det > .resp-lien { grid-column: 1 / -1; }
+}
