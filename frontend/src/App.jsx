@@ -21,6 +21,7 @@ import Affectation from "./pages/responsable/Affectation";
 import Suivi from "./pages/responsable/Suivi";
 import Statistiques from "./pages/responsable/Statistiques";
 import Detail from "./pages/responsable/Detail";
+import NotificationsResponsable from "./pages/responsable/Notifications";
 
 // Espace modérateur
 import ModerationLayout from "./layouts/ModerationLayout";
@@ -138,6 +139,8 @@ function App() {
             <Route path="signalements/:id" element={<Detail />} />
             <Route path="suivi" element={<Suivi />} />
             <Route path="statistiques" element={<Statistiques />} />
+            <Route path="notifications" element={<NotificationsResponsable />} />
+            <Route path="profil" element={<MonProfil role="responsable" />} />
           </Route>
 
           {/* Espace modérateur */}

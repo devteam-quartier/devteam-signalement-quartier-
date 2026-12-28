@@ -33,7 +33,7 @@ function Formulaire({ titre, champs, envoyer, bouton }) {
   );
 }
 
-export default function MonProfil() {
+export default function MonProfil({ role = "modérateur" }) {
   const user = JSON.parse(sessionStorage.getItem("utilisateur") || "{}");
 
   const enregistrer = async (donnees) => {
@@ -44,7 +44,7 @@ export default function MonProfil() {
 
   return (
     <>
-      <Entete titre="Mon profil" sousTitre="Vos informations de modérateur" />
+      <Entete titre="Mon profil" sousTitre={`Vos informations de ${role}`} />
       <div className="mod-duo">
         <Formulaire titre="Informations personnelles" bouton="Enregistrer" envoyer={enregistrer} champs={[
           ["prenom", "Prénom", "text", user.prenom], ["nom", "Nom", "text", user.nom],

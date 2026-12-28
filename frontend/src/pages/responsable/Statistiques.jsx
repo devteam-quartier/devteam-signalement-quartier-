@@ -1,30 +1,20 @@
 import useSignalements from "../../hooks/useSignalements";
-import "./Statistiques.css";
+import { Entete, Stats, Vide } from "../../components/moderation/UI";
+import { libelle } from "../../components/moderation/formats";
 
-const COULEURS = ["#8db9ed", "#83cba9", "#f2bd91", "#b8a9e8", "#83cbd1", "#e6a7c2"];
 const STATUTS = [
-  ["VALIDE", "À affecter", "#e9aa75"],
-  ["PRIS_EN_CHARGE", "Pris en charge", "#b6a8e6"],
-  ["EN_COURS", "En cours", "#8db9ed"],
-  ["RESOLU", "Résolus", "#83cba9"],
+  ["VALIDE", "À affecter", "#f97316"],
+  ["PRIS_EN_CHARGE", "Pris en charge", "#7c3aed"],
+  ["EN_COURS", "En cours", "#2563eb"],
+  ["RESOLU", "Résolus", "#15803d"],
 ];
 
 const compter = (liste, cle) =>
   Object.entries(liste.reduce((t, x) => ({ ...t, [x[cle]]: (t[x[cle]] || 0) + 1 }), {}));
 
-function Picto({ type }) {
-  const paths = {
-    signalements: "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm3 4h8m-8 4h8m-8 4h5",
-    resolution: "m5 12 4 4L19 6",
-    delai: "M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
-    retard: "M12 8v5m0 4h.01M10.3 4.6 2.8 18a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3l-7.5-13.4a2 2 0 0 0-3.4 0Z",
-  };
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[type]} /></svg>;
-}
-
 export default function Statistiques() {
   const liste = useSignalements();
-  if (!liste) return <p>Chargement...</p>;
+  if (!liste) return <p className="mod-vide">Chargement…</p>;
   const resolus = liste.filter((x) => x.statut === "RESOLU");
   const delai = resolus.length
     ? (resolus.reduce((t, x) => t + (new Date(x.fin) - new Date(x.date)) / 86400000, 0) / resolus.length).toFixed(1)
@@ -53,11 +43,11 @@ export default function Statistiques() {
   const barres = (cle) => {
     const donnees = compter(liste, cle).sort((a, b) => b[1] - a[1]);
     const max = Math.max(1, ...donnees.map((d) => d[1]));
-    if (!donnees.length) return <p className="stat-vide">Aucune donnée disponible.</p>;
-    return donnees.map(([nom, n], i) => (
-      <div className="stat-ligne" key={nom}>
-        <span title={nom}>{nom}</span>
-        <div><i style={{ width: `${(n / max) * 100}%`, background: COULEURS[i % COULEURS.length] }} /></div>
+    if (!donnees.length) return <Vide texte="Aucune donnée disponible." />;
+    return donnees.map(([nom, n]) => (
+      <div className="mod-barres" key={nom}>
+        <small>{libelle(nom)}</small>
+        <span><i style={{ width: `${(n / max) * 100}%` }} /></span>
         <b>{n}</b>
       </div>
     ));
@@ -65,45 +55,43 @@ export default function Statistiques() {
   const retards = liste.filter((x) => x.enRetard).length;
 
   return (
-    <div className="stat">
-      <div className="stat-intro">
-        <div><span>VUE D’ENSEMBLE</span><h2>Vos indicateurs</h2><p>Suivez l’activité des signalements et des interventions.</p></div>
-        <span className="stat-intro-point" aria-hidden="true" />
-      </div>
-      <div className="stat-cartes">
-        {[
-          ["signalements", liste.length, "Signalements", "blue"],
-          ["resolution", `${taux} %`, "Taux de résolution", "green"],
-          ["delai", `${delai} j`, "Délai moyen", "lilac"],
-          ["retard", retards, "En retard", "peach"],
-        ].map(([icone, valeur, nom, ton]) => (
-          <div key={nom} className={`stat-carte stat-${ton}`}>
-            <span className="stat-picto"><Picto type={icone} /></span>
-            <b>{valeur}</b><small>{nom}</small>
+    <>
+      <Entete titre="Statistiques" sousTitre="Suivez l’activité des signalements et des interventions">
+        <button type="button" className="mod-btn principal" onClick={exporter}>Exporter les statistiques</button>
+      </Entete>
+      <Stats items={[
+        ["Signalements", liste.length, "bleu", "file"],
+        ["Taux de résolution", `${taux} %`, "vert", "bouclier"],
+        ["Délai moyen", `${delai} j`, "bleu", "horloge"],
+        ["En retard", retards, "orange", "alerte"]
+      ]} />
+      <div className="mod-large">
+        <div className="mod-pile">
+          <section className="mod-carte">
+            <h2>Par catégorie</h2>
+            {barres("categorie")}
+          </section>
+          <section className="mod-carte">
+            <h2>Par quartier</h2>
+            {barres("quartier")}
+          </section>
+        </div>
+        <section className="mod-carte">
+          <h2>Répartition par statut</h2>
+          <div className="resp-anneau" style={{ background: `conic-gradient(${liste.length ? anneau : "#e2e8f0 0 100%"})` }} aria-hidden="true">
+            <div><strong>{liste.length}</strong><small>au total</small></div>
           </div>
-        ))}
-      </div>
-      <div className="stat-grille">
-        <section className="stat-repartition">
-          <div className="stat-section-titre"><div><span>ANALYSE</span><h3>Répartition par statut</h3></div><span className="stat-section-badge">Statuts</span></div>
-          <div className="stat-anneau" style={{ background: `conic-gradient(${anneau || "#e9eef3 0 100%"})` }} aria-hidden="true">
-            <div><b>{liste.length}</b><small>au total</small></div>
+          <div>
+            {parts.map((p) => (
+              <div className="mod-ligne" key={p.nom} style={{ flexWrap: "nowrap" }}>
+                <i className="resp-legende" style={{ background: p.couleur }} />
+                <span style={{ flex: 1 }}>{p.nom}</span>
+                <b>{p.n}</b>
+              </div>
+            ))}
           </div>
-          <ul>{parts.map((p) => <li key={p.nom}><i style={{ background: p.couleur }} />{p.nom}<b>{p.n}</b></li>)}</ul>
-        </section>
-        <section>
-          <div className="stat-section-titre"><div><span>RÉPARTITION</span><h3>Par catégorie</h3></div></div>
-          {barres("categorie")}
-        </section>
-        <section>
-          <div className="stat-section-titre"><div><span>LOCALISATION</span><h3>Par quartier</h3></div></div>
-          {barres("quartier")}
         </section>
       </div>
-      <button type="button" className="resp-bouton stat-export" onClick={exporter}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3" /></svg>
-        Exporter les statistiques
-      </button>
-    </div>
+    </>
   );
 }
