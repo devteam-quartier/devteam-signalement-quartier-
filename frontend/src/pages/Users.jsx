@@ -3,9 +3,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import "./Admin.css";
 import "./Users.css";
-import AdminSidebar from "../components/AdminSidebar";
+import AdminLayout from "../layouts/AdminLayout";
 
-const API_URL = "http://localhost:5000/api/users";
+const API_URL = "/api/users";
 
 const roleLabels = {
   CITOYEN: "Citoyen",
@@ -27,7 +27,6 @@ function Users() {
   const [selectedRoles, setSelectedRoles] = useState({});
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("Tous");
-  const [menuOpen, setMenuOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(null);
   const [error, setError] = useState("");
@@ -255,40 +254,10 @@ function Users() {
   }, [users, search, roleFilter]);
 
   return (
-    <div className="admin-phone-preview">
-      <div className="admin-phone-screen">
+    <AdminLayout>
+      <div className="admin-page">
 
-        <header className="admin-topbar">
-          <button
-            type="button"
-            className="admin-menu-toggle"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Ouvrir le menu"
-          >
-            ☰
-          </button>
-
-          <div className="admin-topbar-title">
-            <span>Mon Quartier</span>
-            <h1>Administration</h1>
-          </div>
-
-          <Link
-            to="/notifications"
-            className="admin-notification"
-            aria-label="Notifications"
-          >
-            ♧
-            <span>3</span>
-          </Link>
-        </header>
-
-        <AdminSidebar
-          menuOpen={menuOpen}
-          onClose={() => setMenuOpen(false)}
-        />
-
-        <main className="admin-main">
+        <div className="admin-main">
 
           <div className="admin-breadcrumb">
             Administration / Utilisateurs
@@ -554,9 +523,9 @@ function Users() {
             </p>
           </div>
 
-        </main>
+        </div>
       </div>
-    </div>
+    </AdminLayout>
   );
 }
 

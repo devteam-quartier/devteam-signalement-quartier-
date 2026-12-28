@@ -1,146 +1,59 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import "./Admin.css";
-import "./AdminDashboard.css";
-import AdminSidebar from "../components/AdminSidebar";
+import { Users, Tags, MapPin } from "lucide-react";
+import AdminLayout from "../layouts/AdminLayout";
+import api from "../services/api";
 
+export default function AdminDashboard() {
+  const [data, setData] = useState({});
+  const [erreur, setErreur] = useState("");
+  const [recherche, setRecherche] = useState("");
+  const u = JSON.parse(sessionStorage.getItem("utilisateur") || "{}");
 
-const menuItems = [
-  { label: "Tableau de bord", path: "/admin", icon: "▦" },
-  { label: "Utilisateurs", path: "/admin/users", icon: "♙" },
-  { label: "Services", path: "/admin/services", icon: "▤" },
-  { label: "Catégories", path: "/admin/categories", icon: "▧" },
-  { label: "Quartiers", path: "/admin/districts", icon: "⌖" },
-  { label: "Règles", path: "/admin/rules", icon: "⚙" },
-  { label: "Annonces", path: "/admin/announcements", icon: "▣" },
-  { label: "Audit", path: "/admin/audit", icon: "◷" },
-  { label: "Paramètres", path: "/admin/settings", icon: "⚙" },
-];
+  useEffect(() => {
+    ["users", "categories", "quartiers"].forEach(async (cle) => {
+      try {
+        const { data: d } = await api.get(`/${cle}`);
+        setData((p) => ({ ...p, [cle]: Array.isArray(d) ? d : d[cle] || [] }));
+      } catch {
+        setErreur("Certaines données n’ont pas pu être chargées. Vérifiez le serveur puis actualisez la page.");
+      }
+    });
+  }, []);
 
-function AdminDashboard() {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const liste = (data.users || [])
+    .filter((x) => `${x.prenom} ${x.nom} ${x.email}`.toLowerCase().includes(recherche.toLowerCase()))
+    .slice(0, 6);
 
   return (
-    <div className="admin-phone-preview">
-      <div className="admin-phone-screen dashboard-screen">
-
-        <header className="admin-topbar">
-          <button
-            className="admin-menu-toggle"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Ouvrir le menu"
-          >
-            ☰
-          </button>
-
-          <div className="admin-topbar-title">
-            <span>Mon Quartier</span>
-            <small>Administration</small>
-          </div>
-
-          <div className="dashboard-admin-avatar">A</div>
-        </header>
-
-        <main className="admin-main dashboard-main">
-          <div className="dashboard-welcome">
-            <div>
-              <p className="dashboard-eyebrow">ADMINISTRATION</p>
-              <h2>Tableau de bord</h2>
-              <p>Vue générale de la plateforme</p>
-            </div>
-            <div className="dashboard-date">Vue globale</div>
-          </div>
-
-          <section className="dashboard-stats">
-            <article className="dashboard-stat-card">
-              <div className="dashboard-stat-icon blue">♙</div>
-              <span>Utilisateurs</span>
-              <strong>—</strong>
-              <small>Total des comptes</small>
-            </article>
-
-            <article className="dashboard-stat-card">
-              <div className="dashboard-stat-icon orange">▤</div>
-              <span>Signalements</span>
-              <strong>—</strong>
-              <small>Total des signalements</small>
-            </article>
-
-            <article className="dashboard-stat-card">
-              <div className="dashboard-stat-icon green">✓</div>
-              <span>Résolus</span>
-              <strong>—</strong>
-              <small>Signalements résolus</small>
-            </article>
-
-            <article className="dashboard-stat-card">
-              <div className="dashboard-stat-icon purple">▧</div>
-              <span>Services actifs</span>
-              <strong>—</strong>
-              <small>Services disponibles</small>
-            </article>
-          </section>
-
-          <section className="dashboard-section">
-            <div className="dashboard-section-heading">
-              <h3>Gestion rapide</h3>
-              <span>Accès direct</span>
-            </div>
-
-            <div className="dashboard-shortcuts">
-              <Link to="/admin/users" className="dashboard-shortcut">
-                <span className="shortcut-icon blue">♙</span>
-                <span>
-                  <strong>Utilisateurs</strong>
-                  <small>Gérer les comptes</small>
-                </span>
-                <b>›</b>
-              </Link>
-
-              <Link to="/admin/services" className="dashboard-shortcut">
-                <span className="shortcut-icon orange">▤</span>
-                <span>
-                  <strong>Services</strong>
-                  <small>Gérer les services</small>
-                </span>
-                <b>›</b>
-              </Link>
-
-              <Link to="/admin/categories" className="dashboard-shortcut">
-                <span className="shortcut-icon green">▧</span>
-                <span>
-                  <strong>Catégories</strong>
-                  <small>Gérer les catégories</small>
-                </span>
-                <b>›</b>
-              </Link>
-            </div>
-          </section>
-
-          <section className="dashboard-section">
-            <div className="dashboard-section-heading">
-              <h3>Activité récente</h3>
-            </div>
-
-            <div className="dashboard-empty">
-              <span>◷</span>
-              <strong>Aucune activité à afficher</strong>
-              <p>Les dernières activités apparaîtront ici.</p>
-            </div>
-          </section>
-
-          <p className="dashboard-footer">
-            Mon Quartier · Espace administrateur
-          </p>
-        </main>
-         <AdminSidebar
-          menuOpen={menuOpen}
-          onClose={() => setMenuOpen(false)}
-            />
+    <AdminLayout recherche={recherche} onRecherche={setRecherche}>
+      <section className="adm-accueil">
+        <div>
+          <h1>Bonjour {u.prenom} 👋</h1>
+          <p>Voici la vue générale de la plateforme</p>
+        </div>
+        <Link className="adm-bouton" to="/admin/users">Gérer les utilisateurs</Link>
+      </section>
+      <div className="adm-cartes">
+        {[["users", "Utilisateurs", Users, "users"], ["categories", "Catégories", Tags, "categories"], ["quartiers", "Quartiers", MapPin, "districts"]].map(([cle, nom, Icone, page]) => (
+          <Link key={cle} to={`/admin/${page}`}>
+            <Icone />
+            <span><b>{data[cle]?.length ?? "—"}</b>{nom}</span>
+          </Link>
+        ))}
       </div>
-    </div>
+      {erreur && <p role="alert">{erreur}</p>}
+      <section className="adm-liste">
+        <h2>Derniers comptes inscrits</h2>
+        {liste.map((x) => (
+          <div className="adm-ligne" key={x.id_utilisateur}>
+            <div><strong>{x.prenom} {x.nom}</strong><small>{x.email}</small></div>
+            <em>{x.nom_role}</em>
+            <Link to="/admin/users">Gérer</Link>
+          </div>
+        ))}
+        {data.users && !liste.length && <p>Aucun compte trouvé.</p>}
+      </section>
+    </AdminLayout>
   );
 }
-
-export default AdminDashboard;

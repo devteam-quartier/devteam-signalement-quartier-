@@ -44,12 +44,12 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/map" element={<Map />} />
 
-          <Route path="/administrateur" element={<AdminDashboard />} />
-          <Route path="/admin" element={<AdminDashboard />} />
-          <Route path="/admin/users" element={<Users />} />
-          <Route path="/admin/services" element={<Services />} />
-          <Route path="/admin/categories" element={<Admin />} />
-          <Route path="/admin/districts" element={<Quartiers />} />
+          <Route path="/administrateur" element={<ProtectedRoute allowedRoles={["ADMINISTRATEUR"]}><AdminDashboard /></ProtectedRoute>} />
+          <Route path="/admin" element={<ProtectedRoute allowedRoles={["ADMINISTRATEUR"]}><AdminDashboard /></ProtectedRoute>} />
+          <Route path="/admin/users" element={<ProtectedRoute allowedRoles={["ADMINISTRATEUR"]}><Users /></ProtectedRoute>} />
+          <Route path="/admin/services" element={<ProtectedRoute allowedRoles={["ADMINISTRATEUR"]}><Services /></ProtectedRoute>} />
+          <Route path="/admin/categories" element={<ProtectedRoute allowedRoles={["ADMINISTRATEUR"]}><Admin /></ProtectedRoute>} />
+          <Route path="/admin/districts" element={<ProtectedRoute allowedRoles={["ADMINISTRATEUR"]}><Quartiers /></ProtectedRoute>} />
 
           {/* Espace citoyen */}
           <Route
@@ -144,10 +144,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
-         {/* TEST TEMPORAIRE ADMIN - SANS CONNEXION */}
-             <Route path="/administrateur" element={<Admin />} />
-               <Route path="/admin" element={<Admin />} />
 
           {/* Route inconnue */}
           <Route

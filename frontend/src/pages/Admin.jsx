@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import "./Admin.css";
-import AdminSidebar from "../components/AdminSidebar";
+import AdminLayout from "../layouts/AdminLayout";
 
-const API_URL = "http://localhost:5000/api/categories";
+const API_URL = "/api/categories";
 
 const getIcon = (name = "") => {
   const icons = {
@@ -23,7 +22,6 @@ const getIcon = (name = "") => {
 
 function Admin() {
   const [categories, setCategories] = useState([]);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -196,39 +194,10 @@ function Admin() {
   };
 
   return (
-    <div className="admin-phone-preview">
-      <div className="admin-phone-screen">
-        <header className="admin-topbar">
-          <button
-            type="button"
-            className="admin-menu-toggle"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Ouvrir le menu"
-          >
-            ☰
-          </button>
+    <AdminLayout>
+      <div className="admin-page">
 
-          <div className="admin-topbar-title">
-            <span>Mon Quartier</span>
-            <h1>Administration</h1>
-          </div>
-
-          <Link
-            to="/notifications"
-            className="admin-notification"
-            aria-label="Notifications"
-          >
-            ♧
-            <span>3</span>
-          </Link>
-        </header>
-
-        <AdminSidebar
-          menuOpen={menuOpen}
-          onClose={() => setMenuOpen(false)}
-        />
-
-        <main className="admin-main">
+        <div className="admin-main">
           <div className="admin-breadcrumb">
             Administration / Catégories
           </div>
@@ -373,7 +342,7 @@ function Admin() {
               )}
             </div>
           </section>
-        </main>
+        </div>
 
         {showModal && (
           <div className="admin-modal-overlay">
@@ -470,7 +439,7 @@ function Admin() {
           </div>
         )}
       </div>
-    </div>
+    </AdminLayout>
   );
 }
 

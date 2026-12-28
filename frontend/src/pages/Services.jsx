@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import "./Admin.css";
 import "./Services.css";
-import AdminSidebar from "../components/AdminSidebar";
+import AdminLayout from "../layouts/AdminLayout";
 
 const menuItems = [
   { icon: "📊", label: "Tableau de bord", path: "/admin" },
@@ -19,7 +19,6 @@ const menuItems = [
 
 function Services() {
   const [services, setServices] = useState([]);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [search, setSearch] = useState("");
@@ -142,42 +141,15 @@ function Services() {
   }
 
   return (
-    <div className="admin-phone-preview">
-      <div className="admin-phone-screen">
+    <AdminLayout>
+      <div className="admin-page">
 
         {/* En-tête */}
-        <header className="admin-topbar">
-          <button
-            className="admin-menu-toggle"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Ouvrir le menu"
-          >
-            ☰
-          </button>
-
-          <div className="admin-topbar-title">
-            <span>Mon Quartier</span>
-            <h1>Administration</h1>
-          </div>
-
-          <Link
-            to="/notifications"
-            className="admin-notification"
-            aria-label="Notifications"
-          >
-            ♧
-            <span>3</span>
-          </Link>
-        </header>
 
         {/* Menu latéral */}
-        <AdminSidebar
-         menuOpen={menuOpen}
-          onClose={() => setMenuOpen(false)}
-          />
 
         {/* Contenu */}
-        <main className="admin-main">
+        <div className="admin-main">
           <div className="admin-breadcrumb">
             Administration / Services
           </div>
@@ -352,7 +324,7 @@ function Services() {
             Les données seront connectées à la base de données
             dans la prochaine étape.
           </div>
-        </main>
+        </div>
 
         {/* Fenêtre d'ajout / modification */}
         {showModal && (
@@ -502,7 +474,7 @@ function Services() {
         )}
 
       </div>
-    </div>
+    </AdminLayout>
   );
 }
 

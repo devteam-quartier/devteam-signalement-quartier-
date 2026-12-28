@@ -3,12 +3,11 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./Admin.css";
 import "./Quartiers.css";
-import AdminSidebar from "../components/AdminSidebar";
+import AdminLayout from "../layouts/AdminLayout";
 import api from "../services/api";
 
 function Quartiers() {
   const [quartiers, setQuartiers] = useState([]);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
 
@@ -197,41 +196,14 @@ function Quartiers() {
   }
 
   return (
-    <div className="admin-phone-preview">
-      <div className="admin-phone-screen">
+    <AdminLayout>
+      <div className="admin-page">
 
         {/* EN-TÊTE */}
-        <header className="admin-topbar">
-          <button
-            className="admin-menu-toggle"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Ouvrir le menu"
-          >
-            ☰
-          </button>
-
-          <div className="admin-topbar-title">
-            <span>Mon Quartier</span>
-            <h1>Administration</h1>
-          </div>
-
-          <Link
-            to="/notifications"
-            className="admin-notification"
-            aria-label="Notifications"
-          >
-            ♧
-            <span>3</span>
-          </Link>
-        </header>
 
         {/* MENU */}
-        <AdminSidebar
-          menuOpen={menuOpen}
-          onClose={() => setMenuOpen(false)}
-        />
 
-        <main className="admin-main">
+        <div className="admin-main">
 
           <div className="admin-breadcrumb">
             Administration / Quartiers
@@ -438,7 +410,7 @@ function Quartiers() {
             Les modifications sont enregistrées via le serveur.
           </div>
 
-        </main>
+        </div>
 
         {/* MODALE */}
         {showModal && (
@@ -544,7 +516,7 @@ function Quartiers() {
         )}
 
       </div>
-    </div>
+    </AdminLayout>
   );
 }
 
