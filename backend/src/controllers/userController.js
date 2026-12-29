@@ -316,7 +316,33 @@ const deleteUser = async (req, res) => {
   }
 };
 
+// Réactiver un utilisateur
+const activateUser = async (req, res) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({ message: "Identifiant invalide." });
+  }
+
+  try {
+    const result = await pool.query(
+      "UPDATE utilisateur SET statut_compte = 'ACTIF' WHERE id_utilisateur = $1 RETURNING id_utilisateur",
+      [id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: "Utilisateur introuvable." });
+    }
+
+    res.json({ message: "Compte réactivé avec succès." });
+  } catch (error) {
+    console.error("Erreur réactivation utilisateur :", error.message);
+    res.status(500).json({ message: "Impossible de réactiver ce compte." });
+  }
+};
+
 module.exports = {
+  activateUser,
   getUsers,
   updateUserRole,
   deactivateUser,

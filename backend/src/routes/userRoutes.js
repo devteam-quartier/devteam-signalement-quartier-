@@ -6,6 +6,7 @@ const {
   getUsers,
   updateUserRole,
   deactivateUser,
+  activateUser,
   deleteUser
 } = require("../controllers/userController");
 
@@ -23,6 +24,9 @@ router.put("/:id/role", updateUserRole);
 
 // Désactivation
 router.patch("/:id/desactiver", deactivateUser);
+
+// Réactivation
+router.patch("/:id/activer", activateUser);
 
 // Suppression définitive
 router.delete("/:id", deleteUser);
