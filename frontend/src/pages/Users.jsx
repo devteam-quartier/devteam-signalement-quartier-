@@ -32,6 +32,7 @@ const rolesDisponibles = [
   "MODERATEUR",
   "AGENT_TECHNIQUE",
   "RESPONSABLE",
+  "ADMINISTRATEUR"
 ];
 
 function Users() {
