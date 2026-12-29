@@ -1,5 +1,18 @@
 
 import { useEffect, useMemo, useState } from "react";
+import {
+  UsersRound,
+  UserCheck,
+  UserX,
+  Search,
+  Pencil,
+  Power,
+  Play,
+  Trash2,
+  Info,
+  LoaderCircle,
+} from "lucide-react";
+
 import "./Admin.css";
 import "./Users.css";
 import AdminLayout from "../layouts/AdminLayout";
@@ -178,6 +191,26 @@ function Users() {
     }
   }
 
+  async function handleActivate(user) {
+    try {
+      setActionLoading(user.id_utilisateur);
+      setError("");
+      setSuccess("");
+
+      const data = await apiRequest(
+        `${API_URL}/${user.id_utilisateur}/activer`,
+        { method: "PATCH" }
+      );
+
+      setSuccess(data.message);
+      await loadUsers();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setActionLoading(null);
+    }
+  }
+
   async function handleDelete(user) {
     const confirmation = window.confirm(
       `Supprimer définitivement le compte de ${user.prenom || ""} ${user.nom || ""} ?\n\nCette action est irréversible.`
@@ -256,7 +289,6 @@ function Users() {
   return (
     <AdminLayout>
       <div className="admin-page">
-
         <div className="admin-main">
 
           <div className="admin-breadcrumb">
@@ -265,7 +297,7 @@ function Users() {
 
           <section className="admin-page-heading users-page-heading">
             <div>
-              <span className="admin-section-label">GESTION</span>
+              <span className="admin-heading-label">GESTION</span>
               <h2>Gestion des utilisateurs</h2>
               <p>
                 Consultez et administrez les comptes de la plateforme.
@@ -287,7 +319,9 @@ function Users() {
 
           <section className="users-stats">
             <article className="users-stat-card">
-              <span className="users-stat-icon">♟</span>
+              <span className="users-stat-icon">
+                <UsersRound size={19} />
+              </span>
               <div>
                 <span>Total utilisateurs</span>
                 <strong>{users.length}</strong>
@@ -295,7 +329,9 @@ function Users() {
             </article>
 
             <article className="users-stat-card">
-              <span className="users-stat-icon active-icon">✓</span>
+              <span className="users-stat-icon active-icon">
+                <UserCheck size={19} />
+              </span>
               <div>
                 <span>Comptes actifs</span>
                 <strong>{activeUsers}</strong>
@@ -303,7 +339,9 @@ function Users() {
             </article>
 
             <article className="users-stat-card">
-              <span className="users-stat-icon inactive-icon">⏸</span>
+              <span className="users-stat-icon inactive-icon">
+                <UserX size={19} />
+              </span>
               <div>
                 <span>Comptes désactivés</span>
                 <strong>{inactiveUsers}</strong>
@@ -319,7 +357,7 @@ function Users() {
 
             <div className="users-filters">
               <div className="users-search-wrapper">
-                <span>⌕</span>
+                <Search size={17} />
                 <input
                   className="users-search-input"
                   type="search"
@@ -348,7 +386,7 @@ function Users() {
 
             {loading ? (
               <div className="admin-empty">
-                <span>⏳</span>
+                <LoaderCircle className="users-loader" size={27} />
                 <h3>Chargement...</h3>
                 <p>Récupération des utilisateurs.</p>
               </div>
@@ -462,7 +500,7 @@ function Users() {
                             }
                             onClick={() => handleRoleChange(user)}
                           >
-                            ✎
+                            <Pencil size={16} />
                           </button>
 
                           {isActive && !isCurrentUser && (
@@ -474,7 +512,20 @@ function Users() {
                               disabled={isBusy}
                               onClick={() => handleDeactivate(user)}
                             >
-                              ⏸
+                              <Power size={16} />
+                            </button>
+                          )}
+
+                          {!isActive && !isCurrentUser && (
+                            <button
+                              type="button"
+                              className="user-icon-button activate"
+                              title="Réactiver le compte"
+                              aria-label="Réactiver le compte"
+                              disabled={isBusy}
+                              onClick={() => handleActivate(user)}
+                            >
+                              <Play size={16} />
                             </button>
                           )}
 
@@ -487,7 +538,7 @@ function Users() {
                               disabled={isBusy}
                               onClick={() => handleDelete(user)}
                             >
-                              🗑
+                              <Trash2 size={16} />
                             </button>
                           )}
                         </div>
@@ -504,7 +555,7 @@ function Users() {
 
                 {filteredUsers.length === 0 && (
                   <div className="admin-empty">
-                    <span>♟</span>
+                    <UsersRound size={27} />
                     <h3>Aucun utilisateur</h3>
                     <p>
                       Aucun compte ne correspond à votre recherche.
@@ -516,7 +567,7 @@ function Users() {
           </section>
 
           <div className="users-info">
-            <span>ℹ️</span>
+            <Info size={17} />
             <p>
               Les informations affichées proviennent de la base
               de données Neon PostgreSQL.
