@@ -1,21 +1,9 @@
 
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
 import "./Admin.css";
 import "./Services.css";
+import api from "../services/api";
 import AdminLayout from "../layouts/AdminLayout";
-
-const menuItems = [
-  { icon: "📊", label: "Tableau de bord", path: "/admin" },
-  { icon: "👥", label: "Utilisateurs", path: "/admin/users" },
-  { icon: "⚙️", label: "Services", path: "/admin/services" },
-  { icon: "▦", label: "Catégories", path: "/admin/categories" },
-  { icon: "📍", label: "Quartiers", path: "/admin/districts" },
-  { icon: "🛡️", label: "Règles", path: "/admin/rules" },
-  { icon: "📢", label: "Annonces", path: "/admin/announcements" },
-  { icon: "📋", label: "Audit", path: "/admin/audit" },
-  { icon: "⚙️", label: "Paramètres", path: "/admin/settings" },
-];
 
 function Services() {
   const [services, setServices] = useState([]);
@@ -30,7 +18,6 @@ function Services() {
     telephone: "",
     email: "",
     actif: true,
-    id_categorie: "",
   });
 
   const [error, setError] = useState("");
@@ -41,7 +28,7 @@ function Services() {
 
     const matchesSearch =
       service.nom_service.toLowerCase().includes(term) ||
-      service.description.toLowerCase().includes(term);
+      (service.description || "").toLowerCase().includes(term);
 
     const matchesStatus =
       statusFilter === "Tous" ||
@@ -62,7 +49,6 @@ function Services() {
       telephone: "",
       email: "",
       actif: true,
-      id_categorie: "",
     });
     setError("");
     setShowModal(true);
@@ -70,74 +56,54 @@ function Services() {
 
   function openEditModal(service) {
     setEditingId(service.id_service);
-    setForm({ ...service });
+    setForm({ ...service, description: service.description || "", telephone: service.telephone || "", email: service.email || "" });
     setError("");
     setShowModal(true);
   }
 
-  function handleSubmit(e) {
-    e.preventDefault();
+  async function charger() {
+    try {
+      const { data } = await api.get("/services");
+      setServices(data);
+    } catch (e) {
+      setError(e.response?.data?.message || "Impossible de charger les services.");
+    }
+  }
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { charger(); }, []);
+
+  async function executer(action, message) {
     setError("");
     setSuccess("");
-
-    if (!form.nom_service.trim()) {
-      setError("Le nom du service est obligatoire.");
-      return;
+    try {
+      await action();
+      setSuccess(message);
+      setShowModal(false);
+      await charger();
+    } catch (e) {
+      setError(e.response?.data?.message || "L'opération a échoué.");
     }
+  }
 
-    if (editingId !== null) {
-      setServices((previous) =>
-        previous.map((service) =>
-          service.id_service === editingId
-            ? { ...form, id_service: editingId }
-            : service
-        )
-      );
-      setSuccess("Service modifié dans l'aperçu temporaire.");
-    } else {
-      setServices((previous) => [
-        ...previous,
-        {
-          ...form,
-          id_service: Date.now(),
-        },
-      ]);
-      setSuccess("Service ajouté dans l'aperçu temporaire.");
-    }
-
-    setShowModal(false);
+  function handleSubmit(e) {
+    e.preventDefault();
+    executer(
+      () => (editingId !== null ? api.put(`/services/${editingId}`, form) : api.post("/services", form)),
+      editingId !== null ? "Service modifié." : "Service ajouté."
+    );
   }
 
   function toggleStatus(service) {
-    setServices((previous) =>
-      previous.map((item) =>
-        item.id_service === service.id_service
-          ? { ...item, actif: !item.actif }
-          : item
-      )
-    );
-
-    setSuccess(
-      service.actif
-        ? "Service désactivé dans l'aperçu."
-        : "Service activé dans l'aperçu."
+    executer(
+      () => api.put(`/services/${service.id_service}`, { ...service, actif: !service.actif }),
+      service.actif ? "Service désactivé." : "Service activé."
     );
   }
 
   function deleteService(service) {
-    const confirmation = window.confirm(
-      `Supprimer le service "${service.nom_service}" ?`
-    );
-
-    if (!confirmation) return;
-
-    setServices((previous) =>
-      previous.filter(
-        (item) => item.id_service !== service.id_service
-      )
-    );
-
-    setSuccess("Service supprimé de l'aperçu temporaire.");
+    if (!window.confirm(`Supprimer le service "${service.nom_service}" ?`)) return;
+    executer(() => api.delete(`/services/${service.id_service}`), "Service supprimé.");
   }
 
   return (
@@ -270,12 +236,6 @@ function Services() {
                       <span>✉</span>
                       {service.email || "Email non renseigné"}
                     </div>
-                    <div>
-                      <span>▦</span>
-                      {service.id_categorie
-                        ? `Catégorie #${service.id_categorie}`
-                        : "Aucune catégorie associée"}
-                    </div>
                   </div>
 
                   <div className="service-actions">
@@ -319,11 +279,7 @@ function Services() {
             </div>
           </section>
 
-          <div className="services-info">
-            ℹ️ Cette interface est actuellement en mode aperçu.
-            Les données seront connectées à la base de données
-            dans la prochaine étape.
-          </div>
+          {error && !showModal && <div className="services-message error">{error}</div>}
         </div>
 
         {/* Fenêtre d'ajout / modification */}
@@ -419,22 +375,6 @@ function Services() {
                       })
                     }
                     placeholder="service@exemple.dz"
-                  />
-                </label>
-
-                <label>
-                  Identifiant de catégorie
-                  <input
-                    type="number"
-                    min="1"
-                    value={form.id_categorie}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        id_categorie: e.target.value,
-                      })
-                    }
-                    placeholder="ID de la catégorie"
                   />
                 </label>
 

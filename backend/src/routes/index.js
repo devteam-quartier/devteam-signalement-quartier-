@@ -52,4 +52,7 @@ router.use("/users", userRoutes);
 // routes des catégories
 router.use("/categories", categoryRoutes);
 
+// routes des services techniques
+router.use("/services", require("./serviceRoutes"));
+
 module.exports = router;

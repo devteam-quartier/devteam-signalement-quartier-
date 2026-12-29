@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { LayoutGrid, Users, Wrench, Tags, MapPin, LogOut, Menu } from "lucide-react";
+import { LayoutGrid, Users, Wrench, Tags, MapPin, LogOut, Menu, User } from "lucide-react";
 import "./AdminLayout.css";
 
 const liens = [
@@ -9,6 +9,7 @@ const liens = [
   ["/admin/services", "Services", Wrench],
   ["/admin/categories", "Catégories", Tags],
   ["/admin/districts", "Quartiers", MapPin],
+  ["/admin/profile", "Mon profil", User],
 ];
 
 export default function AdminLayout({ children, recherche, onRecherche }) {
@@ -45,10 +46,10 @@ export default function AdminLayout({ children, recherche, onRecherche }) {
           {onRecherche && (
             <input type="search" value={recherche} onChange={(e) => onRecherche(e.target.value)} placeholder="Rechercher un utilisateur..." aria-label="Rechercher un utilisateur" />
           )}
-          <div className="adm-compte">
-            <i>{(u.prenom?.[0] || "") + (u.nom?.[0] || "")}</i>
+          <Link to="/admin/profile" className="adm-compte" aria-label="Mon profil">
+            {u.photo_profil ? <img src={u.photo_profil} alt="" /> : <i>{(u.prenom?.[0] || "") + (u.nom?.[0] || "")}</i>}
             <span>{u.prenom} {u.nom}</span>
-          </div>
+          </Link>
         </header>
         <main className="adm-contenu">{children}</main>
       </div>

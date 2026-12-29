@@ -15,6 +15,7 @@ import Users from "./pages/Users";
 import Services from "./pages/Services";
 import AdminDashboard from "./pages/AdminDashboard";
 import Quartiers from "./pages/Quartiers";
+import AdminProfile from "./pages/AdminProfile";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -50,6 +51,8 @@ function App() {
           <Route path="/admin/services" element={<ProtectedRoute allowedRoles={["ADMINISTRATEUR"]}><Services /></ProtectedRoute>} />
           <Route path="/admin/categories" element={<ProtectedRoute allowedRoles={["ADMINISTRATEUR"]}><Admin /></ProtectedRoute>} />
           <Route path="/admin/districts" element={<ProtectedRoute allowedRoles={["ADMINISTRATEUR"]}><Quartiers /></ProtectedRoute>} />
+
+          <Route path="/admin/profile" element={<ProtectedRoute allowedRoles={["ADMINISTRATEUR"]}><AdminProfile /></ProtectedRoute>} />
 
           {/* Espace citoyen */}
           <Route

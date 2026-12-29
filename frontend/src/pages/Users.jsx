@@ -1,6 +1,5 @@
 
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import "./Admin.css";
 import "./Users.css";
 import AdminLayout from "../layouts/AdminLayout";
@@ -83,6 +82,7 @@ function Users() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadUsers();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

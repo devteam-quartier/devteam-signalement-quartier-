@@ -1,6 +1,5 @@
 
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import "./Admin.css";
 import "./Quartiers.css";
 import AdminLayout from "../layouts/AdminLayout";
@@ -51,6 +50,7 @@ function Quartiers() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadQuartiers();
   }, []);
 
