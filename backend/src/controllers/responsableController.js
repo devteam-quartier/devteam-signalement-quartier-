@@ -1,5 +1,9 @@
 const pool = require("../config/db");
 
+const {
+  creerNotificationPourUtilisateur
+} = require("../services/notificationService");
+
 const STATUTS_VISIBLES = ["VALIDE", "PRIS_EN_CHARGE", "EN_COURS", "RESOLU"];
 const PRIORITES = ["BASSE", "MOYENNE", "HAUTE", "URGENTE"];
 
@@ -203,6 +207,15 @@ async function affecterSignalement(req, res) {
         [ancienStatut, "Signalement affecté au " + agent.nom_service, idSignalement, req.utilisateur.id_utilisateur]
       );
     }
+
+        // Notifier l'agent technique de la nouvelle affectation
+    await creerNotificationPourUtilisateur(
+      client,
+      agent.id_agent,
+      idSignalement,
+      "AFFECTATION_AGENT",
+      `Un nouveau signalement vous a été affecté : ${agent.nom_service}.`
+    );
 
     await client.query("COMMIT");
     return res.status(201).json({

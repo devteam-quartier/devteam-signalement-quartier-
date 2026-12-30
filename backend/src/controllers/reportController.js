@@ -689,6 +689,15 @@ exports.getPublicReport = async (req, res) => {
 
     const row = result.rows[0];
 
+    // Récupérer toutes les photos d'intervention
+    const photosResult = await pool.query(
+      `SELECT chemin_fichier
+      FROM photo
+      WHERE id_signalement = $1
+        AND type_photo = 'INTERVENTION'`,
+      [id]
+    );
+
     return res.status(200).json({
       id: row.id_signalement,
       title: row.titre,
@@ -700,7 +709,10 @@ exports.getPublicReport = async (req, res) => {
       longitude: Number(row.longitude),
       address: row.adresse || "",
       neighborhood: row.nom_quartier || "",
-      photo: row.photo || null
+      photo: row.photo || null,
+      photosIntervention: photosResult.rows.map(
+        (photo) => photo.chemin_fichier
+      )
     });
 
   } catch (error) {
