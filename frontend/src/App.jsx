@@ -10,9 +10,18 @@ import MyReports from "./pages/MyReports";
 import Notifications from "./pages/Notifications";
 import ReportDetails from "./pages/ReportDetails";
 import Profile from "./pages/Profile";
+
+// Espace agent technique
 import AgentDashboard from "./pages/AgentDashboard";
 import NotificationsAgent from "./pages/agent/Notifications";
 
+// Espace administrateur
+import Admin from "./pages/Admin";
+import Users from "./pages/Users";
+import Services from "./pages/Services";
+import AdminDashboard from "./pages/AdminDashboard";
+import Quartiers from "./pages/Quartiers";
+import AdminProfile from "./pages/AdminProfile";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 // Espace Responsable
@@ -61,6 +70,15 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/map" element={<Map />} />
+
+          <Route path="/administrateur" element={<ProtectedRoute allowedRoles={["ADMINISTRATEUR"]}><AdminDashboard /></ProtectedRoute>} />
+          <Route path="/admin" element={<ProtectedRoute allowedRoles={["ADMINISTRATEUR"]}><AdminDashboard /></ProtectedRoute>} />
+          <Route path="/admin/users" element={<ProtectedRoute allowedRoles={["ADMINISTRATEUR"]}><Users /></ProtectedRoute>} />
+          <Route path="/admin/services" element={<ProtectedRoute allowedRoles={["ADMINISTRATEUR"]}><Services /></ProtectedRoute>} />
+          <Route path="/admin/categories" element={<ProtectedRoute allowedRoles={["ADMINISTRATEUR"]}><Admin /></ProtectedRoute>} />
+          <Route path="/admin/districts" element={<ProtectedRoute allowedRoles={["ADMINISTRATEUR"]}><Quartiers /></ProtectedRoute>} />
+
+          <Route path="/admin/profile" element={<ProtectedRoute allowedRoles={["ADMINISTRATEUR"]}><AdminProfile /></ProtectedRoute>} />
 
           {/* Espace citoyen */}
           <Route
@@ -190,16 +208,6 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={["AGENT_TECHNIQUE"]}>
                 <Profile espaceAgent={true} />
-              </ProtectedRoute>
-            }
-          />
-
-          {/* Espace administrateur */}
-          <Route
-            path="/administrateur"
-            element={
-              <ProtectedRoute allowedRoles={["ADMINISTRATEUR"]}>
-                <PageRole role="administrateur" />
               </ProtectedRoute>
             }
           />

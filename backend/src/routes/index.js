@@ -9,7 +9,11 @@ const notificationRoutes = require("./notificationRoutes");
 const responsableRoutes = require("./responsableRoutes");
 const agentRoutes = require("./agentRoutes");
 
-// Health check API + PostgreSQL
+const quartierRoutes = require("./quartierRoutes");
+const userRoutes = require("./userRoutes");
+const categoryRoutes = require("./categoryRoutes");
+
+// Vérifier l'API et la connexion à PostgreSQL
 router.get("/health", async (req, res) => {
   try {
     const result = await pool.query(
@@ -46,5 +50,19 @@ router.use("/responsable", responsableRoutes);
 
 // Routes de l'espace Agent technique
 router.use("/agent", agentRoutes);
+
+// routes des quartiers 
+router.use("/quartiers", quartierRoutes);
+
+// routes des utilisateurs 
+router.use("/users", userRoutes);
+
+// routes des catégories
+router.use("/categories", categoryRoutes);
+
+// routes des services techniques
+router.use("/services", require("./serviceRoutes"));
+
+router.use("/moderation", require("./moderationRoutes"));
 
 module.exports = router;

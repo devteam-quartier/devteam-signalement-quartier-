@@ -39,7 +39,7 @@ export default function ModerationLayout() {
     <div className="mod-app">
       <aside className={`mod-menu ${ouvert ? "ouvert" : ""}`}>
         <div className="mod-marque">
-          <Brand />
+          <div style={{ pointerEvents: "none" }}><Brand /></div>
           <small>Espace modérateur</small>
         </div>
         <nav onClick={() => setOuvert(false)}>
