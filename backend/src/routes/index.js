@@ -59,4 +59,6 @@ router.use("/categories", categoryRoutes);
 // routes des services techniques
 router.use("/services", require("./serviceRoutes"));
 
+router.use("/moderation", require("./moderationRoutes"));
+
 module.exports = router;
