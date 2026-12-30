@@ -7,6 +7,7 @@ const authRoutes = require("./authRoutes");
 const reportRoutes = require("./reportRoutes");
 const notificationRoutes = require("./notificationRoutes");
 const responsableRoutes = require("./responsableRoutes");
+const agentRoutes = require("./agentRoutes");
 
 // Health check API + PostgreSQL
 router.get("/health", async (req, res) => {
@@ -42,5 +43,8 @@ router.use("/notifications", notificationRoutes);
 
 // Routes de l'espace Responsable
 router.use("/responsable", responsableRoutes);
+
+// Routes de l'espace Agent technique
+router.use("/agent", agentRoutes);
 
 module.exports = router;

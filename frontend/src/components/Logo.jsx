@@ -1,5 +1,5 @@
 
-function Logo() {
+function Logo({ espace = "citoyen" }) {
   return (
     <>
       <style>{`
@@ -53,7 +53,9 @@ function Logo() {
           <strong>
             Chouf <span>problème</span>
           </strong>
-          <small>Espace citoyen</small>
+          <small>
+            {espace === "agent" ? "Espace agent" : "Espace citoyen"}
+          </small>
         </div>
       </div>
     </>

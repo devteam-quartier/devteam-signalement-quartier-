@@ -282,13 +282,46 @@ export default function ReportDetails() {
             </div>
           ) : (
             <>
-              {report.photo && (
-                <img
-                  src={report.photo}
-                  alt={report.title}
-                  className="report-detail-image"
-                />
-              )}
+              {/* Galerie des photos du signalement */}
+              <div className="report-detail-photos">
+
+                {/* Photo initiale */}
+                {report.photo && (
+                  <div className="report-photo-section">
+                    <h3>Avant intervention</h3>
+
+                    <img
+                      src={report.photo}
+                      alt="Photo initiale du signalement"
+                      className="report-detail-image"
+                    />
+                  </div>
+                )}
+
+                {/* Photos ajoutées par l'agent */}
+                <div className="report-photo-section">
+                  <h3>Après intervention</h3>
+
+                  {Array.isArray(report.photosIntervention) &&
+                  report.photosIntervention.length > 0 ? (
+                    <div className="intervention-photos-gallery">
+                      {report.photosIntervention.map((photo, index) => (
+                        <img
+                          key={`${photo}-${index}`}
+                          src={photo}
+                          alt={`Photo après intervention ${index + 1}`}
+                          className="report-detail-image"
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="no-intervention-photo">
+                      Aucune photo d'intervention disponible pour le moment.
+                    </p>
+                  )}
+                </div>
+
+              </div>
 
               <div className="report-detail-content">
 

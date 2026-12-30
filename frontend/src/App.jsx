@@ -10,6 +10,8 @@ import MyReports from "./pages/MyReports";
 import Notifications from "./pages/Notifications";
 import ReportDetails from "./pages/ReportDetails";
 import Profile from "./pages/Profile";
+import AgentDashboard from "./pages/AgentDashboard";
+import NotificationsAgent from "./pages/agent/Notifications";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -169,7 +171,25 @@ function App() {
             path="/agent-technique"
             element={
               <ProtectedRoute allowedRoles={["AGENT_TECHNIQUE"]}>
-                <PageRole role="agent technique" />
+                <AgentDashboard />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/agent-notifications"
+            element={
+              <ProtectedRoute allowedRoles={["AGENT_TECHNIQUE"]}>
+                <NotificationsAgent />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/agent-profil"
+            element={
+              <ProtectedRoute allowedRoles={["AGENT_TECHNIQUE"]}>
+                <Profile espaceAgent={true} />
               </ProtectedRoute>
             }
           />
