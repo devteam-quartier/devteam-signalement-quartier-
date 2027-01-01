@@ -17,6 +17,19 @@ function AgentDashboard() {
   const [uploadingPhotoId, setUploadingPhotoId] = useState(null);
   const [photoMessage, setPhotoMessage] = useState("");
   const [photoError, setPhotoError] = useState("");
+  const [service, setService] = useState("Chargement...");
+
+  useEffect(() => {
+    api
+      .get("/agent/service")
+      .then(({ data }) =>
+        setService(
+          data.services.map((s) => s.nom_service).join(", ") ||
+          "Aucun service associé"
+        )
+      )
+      .catch(() => setService("Service indisponible"));
+  }, []);
 
   useEffect(() => {
     let actif = true;
@@ -220,6 +233,7 @@ const handleAjouterPhoto = async (idSignalement) => {
             <section className="agent-welcome">
               <p className="agent-eyebrow">TABLEAU DE BORD</p>
               <h1>Bonjour, Agent !</h1>
+              <p><strong>🏢 {service}</strong></p>
               <p>
                 Consultez vos missions et suivez vos interventions.
               </p>

@@ -7,11 +7,20 @@ const uploadIntervention = require("../middlewares/interventionUploadMiddleware"
 
 
 const {
+  consulterService,
   consulterSignalements,
   prendreEnCharge,
   modifierStatut,
   ajouterPhotoIntervention
 } = require("../controllers/agentController");
+
+// Consulter le service de l'agent
+router.get(
+  "/service",
+  verifierToken,
+  verifierPermission("CONSULTER_AFFECTATIONS"),
+  consulterService
+);
 
 // Consulter les signalements affectés
 router.get(

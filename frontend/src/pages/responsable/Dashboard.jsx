@@ -5,7 +5,6 @@ import useSignalements from "../../hooks/useSignalements";
 
 export default function Dashboard() {
   const liste = useSignalements();
-  const user = JSON.parse(sessionStorage.getItem("utilisateur") || "{}");
   if (!liste) return <p className="mod-vide">Chargement…</p>;
   if (liste.erreur) return <p className="mod-message erreur" role="alert">Impossible de charger les signalements. Actualisez la page.</p>;
   const nb = (...statuts) => liste.filter((x) => statuts.includes(x.statut)).length;
@@ -14,7 +13,7 @@ export default function Dashboard() {
     <>
       <header className="mod-entete mod-bandeau">
         <div>
-          <h1>Bonjour {user.prenom} 👋</h1>
+          <h1>Bonjour Responsable 👋</h1>
           <p>Voici l’activité des interventions aujourd’hui</p>
         </div>
         <Link className="mod-btn principal" to="/responsable/demandes">Voir les demandes à affecter</Link>

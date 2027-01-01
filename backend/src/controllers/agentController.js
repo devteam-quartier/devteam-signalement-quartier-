@@ -339,7 +339,26 @@ const ajouterPhotoIntervention = async (req, res) => {
   }
 };
 
+// Consulter le service technique associé à l'agent connecté
+const consulterService = async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT id_service, nom_service, description
+       FROM service_technique
+       WHERE id_agent = $1
+       ORDER BY nom_service`,
+      [req.utilisateur.id_utilisateur]
+    );
+
+    return res.status(200).json({ services: rows });
+  } catch (error) {
+    console.error("Erreur consultation du service :", error.message);
+    return res.status(500).json({ message: "Erreur lors de la récupération du service." });
+  }
+};
+
 module.exports = {
+  consulterService,
   consulterSignalements,
   prendreEnCharge,
   modifierStatut,

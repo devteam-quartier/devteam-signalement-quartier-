@@ -9,7 +9,6 @@ export default function AdminDashboard() {
   const [data, setData] = useState({});
   const [erreur, setErreur] = useState("");
   const [recherche, setRecherche] = useState("");
-  const u = JSON.parse(sessionStorage.getItem("utilisateur") || "{}");
 
   useEffect(() => {
     ["users", "categories", "quartiers", "services"].forEach(async (cle) => {
@@ -39,7 +38,7 @@ export default function AdminDashboard() {
     <AdminLayout recherche={recherche} onRecherche={setRecherche}>
       <section className="adm-accueil">
         <div>
-          <h1>Bonjour {u.prenom} 👋</h1>
+          <h1>Bonjour Admin 👋</h1>
           <p>Voici la vue générale de la plateforme</p>
         </div>
         <Link className="adm-bouton" to="/admin/users">

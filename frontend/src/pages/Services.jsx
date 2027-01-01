@@ -389,6 +389,15 @@ function Services() {
                       </div>
 
                       <div className="service-description-user">
+                        <span>Agent technique</span>
+                        <p>
+                          {service.agent_email
+                            ? `${service.agent_prenom} ${service.agent_nom} (${service.agent_email})`
+                            : "Aucun agent affecté."}
+                        </p>
+                      </div>
+
+                      <div className="service-description-user">
                         <span>Description</span>
                         <p>
                           {service.description ||
