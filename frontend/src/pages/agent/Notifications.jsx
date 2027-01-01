@@ -46,11 +46,11 @@ export default function Notifications() {
 
   // Chargement initial et actualisation automatique
   useEffect(() => {
-    chargerNotifications();
+    const premier = setTimeout(chargerNotifications, 0);
 
     const interval = setInterval(chargerNotifications, 10000);
 
-    return () => clearInterval(interval);
+    return () => (clearInterval(interval), clearTimeout(premier));
   }, []);
 
   const notificationsNonLues = notifications.filter(

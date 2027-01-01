@@ -47,17 +47,6 @@ import Historique from "./pages/moderation/Historique";
 import NotificationsModeration from "./pages/moderation/Notifications";
 import MonProfil from "./pages/moderation/MonProfil";
 
-function PageRole({ role }) {
-  return (
-    <main style={{ padding: "40px", textAlign: "center" }}>
-      <h1>Bienvenue dans votre espace {role}</h1>
-      <p>
-        Cette page sera développée par le membre responsable de ce rôle.
-      </p>
-    </main>
-  );
-}
-
 function App() {
   return (
     <BrowserRouter>
