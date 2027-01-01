@@ -1,0 +1,368 @@
+
+/* =========================================
+   SIMULATION D'UN SMARTPHONE SUR ORDINATEUR
+========================================= */
+
+@media (min-width: 600px) {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    background: #eef2f7;
+    padding: 20px 0;
+  }
+
+  .app-shell {
+    position: relative;
+    width: min(390px, calc(100% - 30px));
+    height: min(820px, calc(100vh - 40px));
+    min-height: 600px;
+    margin: 0 auto;
+    border: 8px solid #1e293b;
+    border-radius: 42px;
+    background: #fff;
+    overflow-x: hidden;
+    overflow-y: auto;
+    box-shadow:
+      0 15px 40px rgba(15, 23, 42, 0.20),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+    padding-top: 30px;
+  }
+
+  .app-shell::before {
+    content: "14:37";
+    position: absolute;
+    top: 9px;
+    left: 22px;
+    z-index: 100;
+    font-size: 11px;
+    font-weight: 700;
+    color: #1e293b;
+  }
+
+  .app-shell::after {
+    content: "Wi-Fi 87%";
+    position: absolute;
+    top: 9px;
+    right: 22px;
+    z-index: 100;
+    font-size: 11px;
+    font-weight: 700;
+    color: #1e293b;
+  }
+
+  .bottom-nav,
+  .bottom-navbar {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: none;
+  }
+}
+
+/* =========================================
+   SUR UN VRAI TÉLÉPHONE
+========================================= */
+
+@media (max-width: 599px) {
+  body {
+    padding: 0;
+    background: #fff;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding-top: 0;
+  }
+
+  .app-shell::before,
+  .app-shell::after {
+    display: none;
+  }
+}
+
+/* =========================================
+   FENÊTRES FLOTTANTES DANS LE SMARTPHONE
+========================================= */
+
+@media (min-width: 600px) {
+  .app-shell {
+    position: relative;
+    transform: translateZ(0);
+    isolation: isolate;
+  }
+
+  .login-modal-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .login-modal-overlay .login-card {
+    max-height: calc(100% - 30px);
+  }
+
+  .visitor-login-modal {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .visitor-login-content {
+    max-height: calc(100% - 20px);
+  }
+
+  .report-modal-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .report-detail-modal {
+    max-height: calc(100% - 30px);
+  }
+
+  .report-details-page {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+  }
+
+  .report-details-page .report-modal-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .report-details-page .report-detail-modal {
+    max-height: calc(100% - 40px);
+  }
+}
+
+/* =========================================
+   MASQUER LA BARRE DE DÉFILEMENT
+========================================= */
+
+@media (min-width: 600px) {
+  .app-shell {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .app-shell::-webkit-scrollbar {
+    display: none;
+    width: 0;
+  }
+}
+
+/* =========================================
+   ESPACE CITOYEN : UN SEUL CADRE TÉLÉPHONE
+   Le cadre principal est celui de .app-shell
+========================================= */
+
+/* Cadres extérieurs des pages */
+
+.app-shell .home-phone-preview,
+.app-shell .dashboard-phone-preview,
+.app-shell .report-phone-preview,
+.app-shell .map-phone-preview,
+.app-shell .my-reports-phone-preview,
+.app-shell .notifications-phone-preview,
+.app-shell .profile-phone-preview {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  background: transparent !important;
+  box-sizing: border-box !important;
+}
+
+/* Cadres intérieurs des pages */
+
+.app-shell .home-phone-screen,
+.app-shell .dashboard-phone-screen,
+.app-shell .report-phone-screen,
+.app-shell .map-phone-screen,
+.app-shell .my-reports-phone-screen,
+.app-shell .notifications-phone-screen,
+.app-shell .profile-phone-screen {
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+}
+
+/* Supprimer les barres d'état internes */
+
+.app-shell .home-status-bar,
+.app-shell .dashboard-status-bar,
+.app-shell .report-status-bar,
+.app-shell .map-status-bar,
+.app-shell .my-reports-status-bar,
+.app-shell .notifications-status-bar,
+.app-shell .profile-status-bar {
+  display: none !important;
+}
+
+/* =========================================
+   DÉTAILS SIGNALEMENT : CENTRAGE ET SCROLL
+========================================= */
+
+.app-shell .report-details-page {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app-shell .report-details-page .report-modal-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  overflow: hidden;
+}
+
+.app-shell .report-details-page .report-detail-modal {
+  width: 100%;
+  max-width: 100%;
+  max-height: calc(100% - 30px);
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.app-shell .report-details-page .report-detail-modal::-webkit-scrollbar {
+  display: none;
+}
+
+/* Garder le défilement sans afficher les barres */
+
+.app-shell,
+.app-shell * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.app-shell *::-webkit-scrollbar {
+  display: none;
+}
+
+
+/* =========================================
+   CORRECTION ESPACE AGENT
+   En-tête et navigation toujours visibles
+========================================= */
+
+.app-shell:has(.agent-page) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+}
+
+.app-shell .agent-page {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+}
+
+.app-shell .agent-screen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* En-tête toujours visible */
+.app-shell .agent-header {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  flex: 0 0 71px;
+  min-height: 71px;
+  z-index: 10;
+}
+
+/* Seul le contenu central défile */
+.app-shell .agent-content {
+  position: relative;
+  top: auto;
+  bottom: auto;
+  left: auto;
+  right: auto;
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* Navigation toujours visible en bas */
+.app-shell .agent-bottom-nav {
+  position: relative;
+  top: auto;
+  bottom: auto;
+  left: auto;
+  right: auto;
+  transform: none;
+  flex: 0 0 66px;
+  width: 100%;
+  height: 66px;
+  min-height: 66px;
+  z-index: 10;
+}
+
+/* Masquer la barre de défilement de l'espace Agent */
+.app-shell .agent-content {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.app-shell .agent-content::-webkit-scrollbar {
+  display: none;
+  width: 0;
+}

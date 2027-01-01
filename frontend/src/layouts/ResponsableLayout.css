@@ -1,0 +1,18 @@
+/* Compléments propres au responsable. Le design de base vient de ModerationLayout.css */
+.resp-app input[type="date"] { border: 1px solid var(--bord); border-radius: 10px; padding: 9px 12px;
+  background: #fff; color: var(--texte); font: inherit; }
+
+/* Détail : progression et informations */
+.resp-frise { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.resp-frise li { padding-top: 6px; border-top: 4px solid var(--bord); color: var(--gris); font-size: 11px; text-align: center; }
+.resp-frise li.fait { border-color: var(--bleu); color: var(--marine); font-weight: 600; }
+.resp-infos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.resp-infos dt { color: var(--gris); font-size: 12px; }
+.resp-infos dd { margin: 3px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+
+/* Statistiques : anneau par statut */
+.resp-anneau { width: 160px; aspect-ratio: 1; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; }
+.resp-anneau > div { width: 70%; aspect-ratio: 1; border-radius: 50%; background: #fff; display: grid;
+  place-content: center; justify-items: center; }
+.resp-anneau strong { font-size: 26px; }
+.resp-legende { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }

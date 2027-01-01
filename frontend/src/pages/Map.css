@@ -1,0 +1,202 @@
+
+/* =========================================
+   PAGE CARTE CITOYEN
+========================================= */
+
+.map-phone-preview {
+  width: 100%;
+  height: 100vh;
+  min-height: 600px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
+  box-sizing: border-box;
+  background: #f1f5f9;
+}
+
+.map-phone-screen {
+  width: 390px;
+  max-width: 100%;
+  height: 820px;
+  max-height: calc(100vh - 30px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  border: 8px solid #1e293b;
+  border-radius: 32px;
+  box-shadow: 0 12px 35px rgba(15, 23, 42, 0.15);
+}
+
+.map-status-bar {
+  height: 30px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 18px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.map-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+}
+
+.map-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.map-back-link {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #2563eb;
+  text-decoration: none;
+  font-size: 20px;
+}
+
+.map-header strong {
+  color: #1e3a8a;
+  font-size: 15px;
+}
+
+.map-header p {
+  margin: 4px 0 0;
+  color: #64748b;
+  font-size: 10px;
+}
+
+/* Zone principale */
+.map-phone-screen .map-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+/* Conteneur de la carte */
+.map-phone-screen .map-content .neighborhood-map {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: auto !important;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+/* Filtres côte à côte */
+.map-phone-screen .map-content .map-filters {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  flex-shrink: 0;
+  width: 100%;
+  padding: 6px 0;
+  margin: 0 0 5px;
+  box-sizing: border-box;
+  background: #fff;
+  overflow: visible;
+}
+
+.map-phone-screen .map-content .map-filter {
+  display: flex;
+  flex-direction: column;
+  flex: initial;
+  min-width: 0;
+  gap: 5px;
+}
+
+.map-phone-screen .map-content .map-filter label {
+  font-size: 11px;
+}
+
+.map-phone-screen .map-content .map-filter select {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 6px;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+/* Compteur */
+.map-phone-screen .map-content .map-results {
+  flex-shrink: 0;
+  margin: 3px 0 7px;
+  font-size: 11px;
+}
+
+/* Erreur */
+.map-phone-screen .map-content .map-error {
+  flex-shrink: 0;
+  margin: 3px 0 7px;
+  font-size: 11px;
+}
+
+/* Carte : prend tout l'espace restant */
+.map-phone-screen .map-content .map-display {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  height: auto !important;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.map-phone-screen .map-content .map-display .leaflet-container {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+}
+
+/* Barre de navigation */
+.map-page > .bottom-navbar {
+  flex-shrink: 0;
+}
+
+/* Affichage mobile */
+@media (max-width: 480px) {
+  .map-phone-preview {
+    width: 100%;
+    height: 100dvh;
+    min-height: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  .map-phone-screen {
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
