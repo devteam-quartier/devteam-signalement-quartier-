@@ -10,13 +10,18 @@ import MyReports from "./pages/MyReports";
 import Notifications from "./pages/Notifications";
 import ReportDetails from "./pages/ReportDetails";
 import Profile from "./pages/Profile";
+
+// Espace agent technique
+import AgentDashboard from "./pages/AgentDashboard";
+import NotificationsAgent from "./pages/agent/Notifications";
+
+// Espace administrateur
 import Admin from "./pages/Admin";
 import Users from "./pages/Users";
 import Services from "./pages/Services";
 import AdminDashboard from "./pages/AdminDashboard";
 import Quartiers from "./pages/Quartiers";
 import AdminProfile from "./pages/AdminProfile";
-
 import ProtectedRoute from "./components/ProtectedRoute";
 
 // Espace Responsable
@@ -41,17 +46,6 @@ import Doublons from "./pages/moderation/Doublons";
 import Historique from "./pages/moderation/Historique";
 import NotificationsModeration from "./pages/moderation/Notifications";
 import MonProfil from "./pages/moderation/MonProfil";
-
-function PageRole({ role }) {
-  return (
-    <main style={{ padding: "40px", textAlign: "center" }}>
-      <h1>Bienvenue dans votre espace {role}</h1>
-      <p>
-        Cette page sera développée par le membre responsable de ce rôle.
-      </p>
-    </main>
-  );
-}
 
 function App() {
   return (
@@ -184,7 +178,25 @@ function App() {
             path="/agent-technique"
             element={
               <ProtectedRoute allowedRoles={["AGENT_TECHNIQUE"]}>
-                <PageRole role="agent technique" />
+                <AgentDashboard />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/agent-notifications"
+            element={
+              <ProtectedRoute allowedRoles={["AGENT_TECHNIQUE"]}>
+                <NotificationsAgent />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/agent-profil"
+            element={
+              <ProtectedRoute allowedRoles={["AGENT_TECHNIQUE"]}>
+                <Profile espaceAgent={true} />
               </ProtectedRoute>
             }
           />

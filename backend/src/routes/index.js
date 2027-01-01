@@ -7,6 +7,7 @@ const authRoutes = require("./authRoutes");
 const reportRoutes = require("./reportRoutes");
 const notificationRoutes = require("./notificationRoutes");
 const responsableRoutes = require("./responsableRoutes");
+const agentRoutes = require("./agentRoutes");
 
 const quartierRoutes = require("./quartierRoutes");
 const userRoutes = require("./userRoutes");
@@ -47,10 +48,13 @@ router.use("/notifications", notificationRoutes);
 // Routes de l'espace Responsable
 router.use("/responsable", responsableRoutes);
 
-//routes des quartiers 
+// Routes de l'espace Agent technique
+router.use("/agent", agentRoutes);
+
+// routes des quartiers 
 router.use("/quartiers", quartierRoutes);
 
-//routes des utilisateurs 
+// routes des utilisateurs 
 router.use("/users", userRoutes);
 
 // routes des catégories

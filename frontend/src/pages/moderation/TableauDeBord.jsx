@@ -6,13 +6,12 @@ import { date, libelle } from "../../components/moderation/formats";
 
 export default function TableauDeBord() {
   const { donnees, erreur } = useDonnees("/tableau-de-bord");
-  const user = JSON.parse(sessionStorage.getItem("utilisateur") || "{}");
 
   return (
     <>
       <header className="mod-entete mod-bandeau">
         <div>
-          <h1>Bonjour {user.prenom} 👋</h1>
+          <h1>Bonjour Modérateur 👋</h1>
           <p>Voici l’activité de modération aujourd’hui</p>
         </div>
         <Link className="mod-btn principal" to="/moderateur/file">Accéder à la file de modération</Link>

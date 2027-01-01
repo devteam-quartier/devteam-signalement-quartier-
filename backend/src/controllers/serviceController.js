@@ -22,7 +22,14 @@ const valeurs = (b) => [b.nom_service?.trim(), b.description || null, b.telephon
 
 exports.lister = async (req, res) => {
   try {
-    const { rows } = await pool.query("SELECT * FROM service_technique ORDER BY nom_service");
+    const { rows } = await pool.query(`
+      SELECT s.*, u.nom AS agent_nom, u.prenom AS agent_prenom, u.email AS agent_email
+      FROM service_technique s
+      LEFT JOIN utilisateur u
+        ON u.id_utilisateur = s.id_agent AND u.statut_compte = 'ACTIF'
+        AND u.id_role = (SELECT id_role FROM role WHERE nom_role = 'AGENT_TECHNIQUE')
+      ORDER BY s.nom_service
+    `);
     res.json(rows);
   } catch (e) {
     echec(res, e);
