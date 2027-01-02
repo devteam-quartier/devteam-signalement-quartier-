@@ -5,6 +5,7 @@ const path = require("path");
 const routes = require("./routes");
 
 const app = express();
+app.use(require("./middlewares/requestLogger"));
 
 const corsOptions = {
   origin: process.env.FRONTEND_URL || "http://localhost:5173"
