@@ -315,20 +315,32 @@
     text-decoration: none;
 }
 
-/* =================================
-   ACCÈS VISITEUR
-================================= */
-
-.visitor-section {
-    text-align: center;
-    border-top: 1px solid #f1f5f9;
-    margin-top: 18px;
-    padding-top: 16px;
-}
-
 .visitor-link {
     font-weight: 600;
     font-size: 13px;
+}
+
+/* Actions fixes au bas des écrans d'authentification */
+.login-visitor-footer {
+    z-index: 3;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 58px;
+    padding: 7px 14px;
+    border-top: 1px solid #e2e8f0;
+    background: #fff;
+}
+
+.login-visitor-footer .visitor-link {
+    padding: 8px 12px;
+    border-radius: 9px;
+    font-weight: 600;
+}
+
+.login-visitor-footer .visitor-link:hover {
+    background: #eff6ff;
 }
 
 /* =================================
@@ -418,4 +430,52 @@
 
 .auth-switch-button:hover {
   text-decoration: underline;
+}
+
+/* Dans le téléphone, seule la zone du formulaire défile. */
+.app-shell:has(.login-page) {
+    overflow: hidden;
+}
+
+.app-shell .login-page {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    align-items: stretch;
+    padding: 10px 12px;
+    overflow: hidden;
+}
+
+.app-shell .login-card {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    margin: 0 auto;
+    overflow: hidden;
+    background: #fff;
+}
+
+.app-shell .login-header {
+    flex: 0 0 210px;
+    height: 210px;
+}
+
+.app-shell .login-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin-top: -55px;
+    padding: 10px 22px 18px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+
+.app-shell .register-success-card .login-content {
+    margin-top: 0;
+    padding: 28px 22px;
 }

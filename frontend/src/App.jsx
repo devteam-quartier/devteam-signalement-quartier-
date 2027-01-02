@@ -1,4 +1,6 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { BatteryFull, Signal, Wifi } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -10,6 +12,7 @@ import MyReports from "./pages/MyReports";
 import Notifications from "./pages/Notifications";
 import ReportDetails from "./pages/ReportDetails";
 import Profile from "./pages/Profile";
+import WelcomeFlow from "./pages/WelcomeFlow";
 
 // Espace agent technique
 import AgentDashboard from "./pages/AgentDashboard";
@@ -47,14 +50,46 @@ import Historique from "./pages/moderation/Historique";
 import NotificationsModeration from "./pages/moderation/Notifications";
 import MonProfil from "./pages/moderation/MonProfil";
 
-function App() {
+function getPhoneScale() {
+  if (!window.matchMedia("(min-width: 600px)").matches) return 1;
+
+  return Math.max(
+    0.25,
+    Math.min(
+      1,
+      (window.innerHeight - 48) / 853,
+      (window.innerWidth - 48) / 393
+    )
+  );
+}
+
+function AppFrame({ phoneScale }) {
+  const { pathname } = useLocation();
+  const espaceWeb = /^\/(administrateur|admin|moderateur|responsable)(\/|$)/.test(pathname);
+
   return (
-    <BrowserRouter>
-      <div className="app-shell">
-        <Routes>
+      <div
+        className={`phone-device${espaceWeb ? " phone-device-web" : ""}`}
+        style={{ "--phone-scale": phoneScale }}
+      >
+        <span className="phone-side-button phone-silent-button" aria-hidden="true" />
+        <span className="phone-side-button phone-volume-up-button" aria-hidden="true" />
+        <span className="phone-side-button phone-volume-down-button" aria-hidden="true" />
+        <span className="phone-side-button phone-power-button" aria-hidden="true" />
+        <div className="app-shell">
+          <div className="phone-status-bar" aria-hidden="true">
+            <span className="phone-status-time">9:41</span>
+            <span className="phone-status-icons">
+              <Signal size={13} strokeWidth={2.5} />
+              <Wifi size={14} strokeWidth={2.5} />
+              <BatteryFull size={17} strokeWidth={2.3} />
+            </span>
+          </div>
+          <Routes>
 
           {/* Pages publiques */}
-          <Route path="/" element={<Navigate to="/visitor" replace />} />
+          <Route path="/" element={<WelcomeFlow />} />
+          <Route path="/welcome" element={<WelcomeFlow replay />} />
           <Route path="/visitor" element={<Visitor />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
@@ -207,8 +242,25 @@ function App() {
             element={<Navigate to="/visitor" replace />}
           />
 
-        </Routes>
+          </Routes>
+        </div>
       </div>
+  );
+}
+
+function App() {
+  const [phoneScale, setPhoneScale] = useState(getPhoneScale);
+
+  useEffect(() => {
+    const updatePhoneScale = () => setPhoneScale(getPhoneScale());
+
+    window.addEventListener("resize", updatePhoneScale);
+    return () => window.removeEventListener("resize", updatePhoneScale);
+  }, []);
+
+  return (
+    <BrowserRouter>
+      <AppFrame phoneScale={phoneScale} />
     </BrowserRouter>
   );
 }
