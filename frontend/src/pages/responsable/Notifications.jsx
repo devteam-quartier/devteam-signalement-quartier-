@@ -12,10 +12,15 @@ export default function Notifications() {
   const [onglet, setOnglet] = useState("Toutes");
   const [erreur, setErreur] = useState("");
 
+  // Chargement à l'ouverture, puis toutes les 10 secondes
   useEffect(() => {
-    listerNotifications()
-      .then(setListe)
-      .catch((e) => setErreur(e.response?.data?.message || "Notifications indisponibles."));
+    const charger = () =>
+      listerNotifications()
+        .then((resultat) => { setListe(resultat); setErreur(""); })
+        .catch((e) => setErreur(e.response?.data?.message || "Notifications indisponibles."));
+    charger();
+    const minuteur = setInterval(charger, 10000);
+    return () => clearInterval(minuteur);
   }, []);
 
   // Sans identifiant : tout marquer comme lu

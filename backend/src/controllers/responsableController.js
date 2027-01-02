@@ -289,8 +289,46 @@ async function suivi(req, res) {
   }
 }
 
+// Crée les notifications manquantes du responsable à partir de l'historique des statuts :
+// validation par le modérateur, puis changements faits par d'autres utilisateurs.
+const SQL_SYNCHRONISER = `
+  INSERT INTO public.notification (message, type_notification, id_utilisateur, id_signalement, date_envoi)
+  SELECT CASE h.nouveau_statut
+           WHEN 'VALIDE' THEN 'Nouveau signalement validé à affecter : « ' || s.titre || ' »'
+           WHEN 'PRIS_EN_CHARGE' THEN 'Signalement pris en charge : « ' || s.titre || ' »'
+           WHEN 'EN_COURS' THEN 'Intervention en cours : « ' || s.titre || ' »'
+           ELSE 'Signalement résolu : « ' || s.titre || ' »'
+         END,
+         'RESP_' || h.id_historique, $1::int, h.id_signalement, h.date_changement
+  FROM public.historique_statut h
+  JOIN public.signalement s ON s.id_signalement = h.id_signalement
+  WHERE h.id_utilisateur <> $1::int
+    AND h.nouveau_statut IN ('VALIDE', 'PRIS_EN_CHARGE', 'EN_COURS', 'RESOLU')
+    AND h.date_changement > TIMESTAMP '2027-01-01 13:08:43'
+    AND NOT EXISTS (
+      SELECT 1 FROM public.notification n
+      WHERE n.id_utilisateur = $1::int AND n.type_notification = 'RESP_' || h.id_historique
+    )`;
+
+async function synchroniserNotifications(idResponsable) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    // Évite les doublons quand la cloche et la page appellent en même temps
+    await client.query("SELECT pg_advisory_xact_lock($1::int)", [idResponsable]);
+    await client.query(SQL_SYNCHRONISER, [idResponsable]);
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 async function listerNotifications(req, res) {
   try {
+    await synchroniserNotifications(req.utilisateur.id_utilisateur);
     const { rows } = await pool.query(
       `SELECT id_notification, message, type_notification, date_envoi, lu, id_signalement
        FROM public.notification
