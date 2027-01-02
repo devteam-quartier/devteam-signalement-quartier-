@@ -160,7 +160,7 @@ function Register({ onLoginClick }) {
   if (success) {
     return (
       <main className="login-page register-page">
-        <section className="login-card register-card">
+        <section className="login-card register-card register-success-card">
           <div className="login-content register-content">
             <h2>Inscription réussie !</h2>
 
@@ -179,6 +179,15 @@ function Register({ onLoginClick }) {
               onClick={handleBackToLogin}
             >
               Aller à la connexion
+            </button>
+          </div>
+          <div className="login-visitor-footer">
+            <button
+              type="button"
+              className="visitor-link"
+              onClick={() => navigate("/visitor")}
+            >
+              Accéder en tant que visiteur
             </button>
           </div>
         </section>
@@ -425,6 +434,16 @@ function Register({ onLoginClick }) {
               Se connecter
             </button>
           </p>
+        </div>
+
+        <div className="login-visitor-footer">
+          <button
+            type="button"
+            className="visitor-link"
+            onClick={() => navigate("/visitor")}
+          >
+            Accéder en tant que visiteur
+          </button>
         </div>
       </section>
     </main>
