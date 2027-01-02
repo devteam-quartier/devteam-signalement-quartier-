@@ -197,16 +197,16 @@ function Login({ onRegisterClick, onLoginSuccess }) {
               <Link to="/register">S'inscrire</Link>
             )}
           </p>
+        </div>
 
-          <div className="visitor-section">
-            <button
-              type="button"
-              className="visitor-link"
-              onClick={() => navigate("/visitor")}
-            >
-              Accéder en tant que visiteur
-            </button>
-          </div>
+        <div className="login-visitor-footer">
+          <button
+            type="button"
+            className="visitor-link"
+            onClick={() => navigate("/visitor")}
+          >
+            Accéder en tant que visiteur
+          </button>
         </div>
       </section>
     </main>

@@ -1,57 +1,136 @@
 
-/* =========================================
-   SIMULATION D'UN SMARTPHONE SUR ORDINATEUR
-========================================= */
-
+/* Présentation d'un téléphone sur ordinateur */
 @media (min-width: 600px) {
   html,
   body,
   #root {
+    width: 100%;
     min-height: 100%;
+    margin: 0;
   }
 
-  body {
-    background: #eef2f7;
-    padding: 20px 0;
+  #root {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow: hidden;
+    background: #e9edf0;
+  }
+
+  .phone-device {
+    position: relative;
+    flex: none;
+    width: 393px;
+    aspect-ratio: 9 / 19.5;
+    padding: 5px;
+    transform: scale(var(--phone-scale, 1));
+    transform-origin: center;
+    border: 1px solid #37393d;
+    border-radius: 62px;
+    background: linear-gradient(135deg, #34363a, #08090b 28%, #101113 72%, #303236);
+    box-shadow:
+      0 32px 72px rgba(22, 30, 35, 0.24),
+      0 9px 22px rgba(22, 30, 35, 0.13),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.14);
   }
 
   .app-shell {
     position: relative;
-    width: min(390px, calc(100% - 30px));
-    height: min(820px, calc(100vh - 40px));
-    min-height: 600px;
-    margin: 0 auto;
-    border: 8px solid #1e293b;
-    border-radius: 42px;
-    background: #fff;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    padding-top: 30px;
     overflow-x: hidden;
     overflow-y: auto;
-    box-shadow:
-      0 15px 40px rgba(15, 23, 42, 0.20),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.5);
-    padding-top: 30px;
+    border: 1px solid #090a0b;
+    border-radius: 56px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
   }
 
   .app-shell::before {
-    content: "14:37";
+    content: "";
     position: absolute;
-    top: 9px;
-    left: 22px;
-    z-index: 100;
-    font-size: 11px;
-    font-weight: 700;
-    color: #1e293b;
+    top: 10px;
+    left: 50%;
+    z-index: 201;
+    width: 96px;
+    height: 26px;
+    transform: translateX(-50%);
+    border: 1px solid #111;
+    border-radius: 999px;
+    background: #030303;
+    box-shadow: inset 0 0 0 1px #171719;
+    pointer-events: none;
   }
 
-  .app-shell::after {
-    content: "Wi-Fi 87%";
+  .phone-status-bar {
     position: absolute;
-    top: 9px;
-    right: 22px;
-    z-index: 100;
-    font-size: 11px;
-    font-weight: 700;
-    color: #1e293b;
+    top: 13px;
+    right: 27px;
+    left: 27px;
+    z-index: 202;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 17px;
+    color: #111;
+    pointer-events: none;
+  }
+
+  .phone-status-time {
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+  }
+
+  .phone-status-icons {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .phone-side-button {
+    position: absolute;
+    z-index: 2;
+    width: 4px;
+    border: 1px solid #4b4d51;
+    background: linear-gradient(90deg, #282a2d, #777a7e 48%, #303236);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+
+  .phone-silent-button {
+    top: 15%;
+    left: -3px;
+    height: 23px;
+    border-radius: 4px 0 0 4px;
+  }
+
+  .phone-volume-up-button {
+    top: 21%;
+    left: -3px;
+    height: 43px;
+    border-radius: 4px 0 0 4px;
+  }
+
+  .phone-volume-down-button {
+    top: 27%;
+    left: -3px;
+    height: 43px;
+    border-radius: 4px 0 0 4px;
+  }
+
+  .phone-power-button {
+    top: 23%;
+    right: -3px;
+    height: 63px;
+    border-radius: 0 4px 4px 0;
   }
 
   .bottom-nav,
@@ -65,14 +144,29 @@
   }
 }
 
-/* =========================================
-   SUR UN VRAI TÉLÉPHONE
-========================================= */
-
-@media (max-width: 599px) {
+/* Sur un vrai téléphone, l'application utilise tout l'écran. */
+@media (max-width: 599px), (hover: none) and (pointer: coarse) {
   body {
     padding: 0;
     background: #fff;
+  }
+
+  #root {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: block;
+    padding: 0;
+    background: #fff;
+  }
+
+  .phone-device {
+    display: contents;
+  }
+
+  .phone-side-button,
+  .phone-status-bar {
+    display: none;
   }
 
   .app-shell {
@@ -83,10 +177,20 @@
     min-height: 100vh;
     min-height: 100dvh;
     margin: 0;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    overflow-x: hidden;
     border: none;
     border-radius: 0;
+    background: #fff;
     box-shadow: none;
-    padding-top: 0;
+  }
+
+  .app-shell .welcome-flow,
+  .app-shell .welcome-layout {
+    min-height: calc(
+      100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+    );
   }
 
   .app-shell::before,
@@ -365,4 +469,66 @@
 .app-shell .agent-content::-webkit-scrollbar {
   display: none;
   width: 0;
+}
+
+/* Espaces de gestion : interface web plein écran, sans maquette mobile */
+body:has(.phone-device-web) {
+  margin: 0;
+  padding: 0;
+  background: #f8fafc;
+}
+
+#root:has(.phone-device-web) {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 0;
+  overflow: visible;
+  background: #f8fafc;
+}
+
+.phone-device.phone-device-web {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  aspect-ratio: auto;
+  padding: 0;
+  transform: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.phone-device.phone-device-web .phone-side-button,
+.phone-device.phone-device-web .phone-status-bar {
+  display: none;
+}
+
+.phone-device.phone-device-web .app-shell {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  isolation: auto;
+}
+
+.phone-device.phone-device-web .app-shell:has(.adm) {
+  min-height: 0;
+  overflow: hidden;
 }
