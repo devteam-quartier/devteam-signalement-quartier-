@@ -1,4 +1,3 @@
-
 name: CD
 
 on:
@@ -83,6 +82,12 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -94,8 +99,10 @@ jobs:
           tags: |
             ghcr.io/devteam-quartier/signalement-backend:latest
             ghcr.io/devteam-quartier/signalement-backend:${{ github.sha }}
+            zahraradjeb/signalement-backend:latest
+            zahraradjeb/signalement-backend:${{ github.sha }}
 
-      - name: Build and push frontend
+      - name: Build and push frontend (ghcr.io, API Render)
         uses: docker/build-push-action@v6
         with:
           context: ./frontend
@@ -105,3 +112,35 @@ jobs:
           tags: |
             ghcr.io/devteam-quartier/signalement-frontend:latest
             ghcr.io/devteam-quartier/signalement-frontend:${{ github.sha }}
+
+      - name: Build and push frontend (Docker Hub, API locale)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          tags: |
+            zahraradjeb/signalement-frontend:latest
+            zahraradjeb/signalement-frontend:${{ github.sha }}
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: publish
+    env:
+      HOOK_BACKEND: ${{ secrets.RENDER_HOOK_BACKEND }}
+      HOOK_FRONTEND: ${{ secrets.RENDER_HOOK_FRONTEND }}
+    steps:
+      - name: Deployer le backend sur Render
+        run: |
+          if [ -z "$HOOK_BACKEND" ]; then
+            echo "::warning::RENDER_HOOK_BACKEND absent : backend non redeploye"
+          else
+            curl -fsS -X POST "$HOOK_BACKEND"
+          fi
+
+      - name: Deployer le frontend sur Render
+        run: |
+          if [ -z "$HOOK_FRONTEND" ]; then
+            echo "::warning::RENDER_HOOK_FRONTEND absent : frontend non redeploye"
+          else
+            curl -fsS -X POST "$HOOK_FRONTEND"
+          fi

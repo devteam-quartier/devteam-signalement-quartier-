@@ -1,0 +1,950 @@
+openapi: 3.0.3
+info:
+  title: API Signalement Quartier
+  version: 1.0.0
+  description: Liste des routes de l'API. Les champs des corps de requête ne sont
+    pas tous détaillés.
+servers:
+- url: http://localhost:5000/api
+  description: Local
+- url: https://signalement-backend.onrender.com/api
+  description: Render
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /health:
+    get:
+      tags:
+      - Santé
+      summary: Vérifier l'API et la base
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+  /auth/register:
+    post:
+      tags:
+      - Authentification
+      summary: Inscription (photo facultative)
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                photo_profil:
+                  type: string
+                  format: binary
+  /auth/login:
+    post:
+      tags:
+      - Authentification
+      summary: Connexion
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+  /auth/me:
+    get:
+      tags:
+      - Profil
+      summary: Compte connecté
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+    put:
+      tags:
+      - Profil
+      summary: Modifier son profil
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                photo_profil:
+                  type: string
+                  format: binary
+  /auth/me/password:
+    patch:
+      tags:
+      - Profil
+      summary: Modifier son mot de passe
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+  /signalements/carte:
+    get:
+      tags:
+      - Signalements (public)
+      summary: Signalements de la carte
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+  /signalements/categories:
+    get:
+      tags:
+      - Signalements (public)
+      summary: Catégories disponibles
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+  /signalements/quartiers:
+    get:
+      tags:
+      - Signalements
+      summary: Quartiers disponibles
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+  /signalements/mes-signalements:
+    get:
+      tags:
+      - Signalements
+      summary: Mes signalements
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+  /signalements:
+    post:
+      tags:
+      - Signalements
+      summary: Créer un signalement (compte actif)
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                photo:
+                  type: string
+                  format: binary
+  /signalements/{id}:
+    get:
+      tags:
+      - Signalements
+      summary: Détail d'un signalement
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /signalements/{id}/commentaires:
+    get:
+      tags:
+      - Signalements
+      summary: Lire les commentaires
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      tags:
+      - Signalements
+      summary: Commenter (compte actif)
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /signalements/{id}/soutien:
+    get:
+      tags:
+      - Signalements
+      summary: État du soutien
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      tags:
+      - Signalements
+      summary: Soutenir ou retirer son soutien
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /notifications:
+    get:
+      tags:
+      - Notifications
+      summary: Mes notifications
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+  /notifications/lire-tout:
+    patch:
+      tags:
+      - Notifications
+      summary: Tout marquer comme lu
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+  /notifications/{id}/lue:
+    patch:
+      tags:
+      - Notifications
+      summary: Marquer comme lue
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /moderation/tableau-de-bord:
+    get:
+      tags:
+      - Modérateur
+      summary: Tableau de bord
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle modérateur
+  /moderation/signalements:
+    get:
+      tags:
+      - Modérateur
+      summary: Signalements à modérer
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle modérateur
+  /moderation/signalements/{id}:
+    get:
+      tags:
+      - Modérateur
+      summary: Détail
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle modérateur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /moderation/signalements/{id}/valider:
+    post:
+      tags:
+      - Modérateur
+      summary: Valider
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle modérateur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /moderation/signalements/{id}/rejeter:
+    post:
+      tags:
+      - Modérateur
+      summary: Rejeter
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle modérateur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /moderation/signalements/{id}/precisions:
+    post:
+      tags:
+      - Modérateur
+      summary: Demander des précisions
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle modérateur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /moderation/signalements/{id}/supprimer:
+    post:
+      tags:
+      - Modérateur
+      summary: Supprimer
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle modérateur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /moderation/photos:
+    get:
+      tags:
+      - Modérateur
+      summary: Photos à vérifier
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle modérateur
+  /moderation/photos/{id}:
+    post:
+      tags:
+      - Modérateur
+      summary: Traiter une photo
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle modérateur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /moderation/commentaires:
+    get:
+      tags:
+      - Modérateur
+      summary: Commentaires
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle modérateur
+  /moderation/commentaires/{id}:
+    post:
+      tags:
+      - Modérateur
+      summary: Traiter un commentaire
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle modérateur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /moderation/denonciations:
+    get:
+      tags:
+      - Modérateur
+      summary: Dénonciations
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle modérateur
+  /moderation/denonciations/{ref}:
+    post:
+      tags:
+      - Modérateur
+      summary: Traiter une dénonciation
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle modérateur
+      parameters:
+      - name: ref
+        in: path
+        required: true
+        schema:
+          type: string
+  /moderation/doublons:
+    get:
+      tags:
+      - Modérateur
+      summary: Doublons possibles
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle modérateur
+  /moderation/doublons/{id}:
+    post:
+      tags:
+      - Modérateur
+      summary: Traiter un doublon
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle modérateur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /moderation/historique:
+    get:
+      tags:
+      - Modérateur
+      summary: Historique
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle modérateur
+  /moderation/notifications:
+    get:
+      tags:
+      - Modérateur
+      summary: Notifications
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle modérateur
+  /moderation/notifications/lire-tout:
+    patch:
+      tags:
+      - Modérateur
+      summary: Tout marquer comme lu
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle modérateur
+  /moderation/notifications/{id}/lue:
+    patch:
+      tags:
+      - Modérateur
+      summary: Marquer comme lue
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle modérateur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /responsable/signalements:
+    get:
+      tags:
+      - Responsable
+      summary: Signalements
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle responsable
+  /responsable/services:
+    get:
+      tags:
+      - Responsable
+      summary: Services techniques
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle responsable
+  /responsable/signalements/{id}/affecter:
+    post:
+      tags:
+      - Responsable
+      summary: Affecter un signalement
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle responsable
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /responsable/statistiques:
+    get:
+      tags:
+      - Responsable
+      summary: Statistiques
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle responsable
+  /responsable/suivi:
+    get:
+      tags:
+      - Responsable
+      summary: Suivi
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle responsable
+  /responsable/notifications:
+    get:
+      tags:
+      - Responsable
+      summary: Notifications
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle responsable
+  /responsable/notifications/lues:
+    patch:
+      tags:
+      - Responsable
+      summary: Marquer comme lues
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle responsable
+  /agent/service:
+    get:
+      tags:
+      - Agent technique
+      summary: Mon service
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Permission requise
+  /agent/signalements:
+    get:
+      tags:
+      - Agent technique
+      summary: Signalements affectés
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Permission requise
+  /agent/signalements/{id}/prendre-en-charge:
+    put:
+      tags:
+      - Agent technique
+      summary: Prendre en charge
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Permission requise
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /agent/signalements/{id}/statut:
+    put:
+      tags:
+      - Agent technique
+      summary: Modifier le statut
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Permission requise
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /agent/signalements/{id}/photo-intervention:
+    post:
+      tags:
+      - Agent technique
+      summary: Ajouter une photo d'intervention
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Permission requise
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                photo:
+                  type: string
+                  format: binary
+  /users:
+    get:
+      tags:
+      - Admin - utilisateurs
+      summary: Liste
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle administrateur
+  /users/{id}/role:
+    put:
+      tags:
+      - Admin - utilisateurs
+      summary: Changer le rôle
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle administrateur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /users/{id}/desactiver:
+    patch:
+      tags:
+      - Admin - utilisateurs
+      summary: Désactiver
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle administrateur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /users/{id}/activer:
+    patch:
+      tags:
+      - Admin - utilisateurs
+      summary: Réactiver
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle administrateur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /users/{id}:
+    delete:
+      tags:
+      - Admin - utilisateurs
+      summary: Supprimer
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle administrateur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /categories:
+    get:
+      tags:
+      - Admin - catégories
+      summary: Liste
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle administrateur
+    post:
+      tags:
+      - Admin - catégories
+      summary: Ajouter
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle administrateur
+  /categories/{id}:
+    put:
+      tags:
+      - Admin - catégories
+      summary: Modifier
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle administrateur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    delete:
+      tags:
+      - Admin - catégories
+      summary: Supprimer
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle administrateur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /quartiers:
+    get:
+      tags:
+      - Admin - quartiers
+      summary: Liste
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle administrateur
+    post:
+      tags:
+      - Admin - quartiers
+      summary: Ajouter
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle administrateur
+  /quartiers/{id}:
+    put:
+      tags:
+      - Admin - quartiers
+      summary: Modifier
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle administrateur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    delete:
+      tags:
+      - Admin - quartiers
+      summary: Supprimer
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle administrateur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /quartiers/{id}/statut:
+    patch:
+      tags:
+      - Admin - quartiers
+      summary: Changer le statut
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle administrateur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /services:
+    get:
+      tags:
+      - Admin - services
+      summary: Liste
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle administrateur
+    post:
+      tags:
+      - Admin - services
+      summary: Ajouter
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle administrateur
+  /services/{id}:
+    put:
+      tags:
+      - Admin - services
+      summary: Modifier
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle administrateur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    delete:
+      tags:
+      - Admin - services
+      summary: Supprimer
+      responses:
+        default:
+          description: Réponse de l'API (JSON)
+      security:
+      - bearerAuth: []
+      description: Rôle administrateur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string

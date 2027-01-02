@@ -481,3 +481,5 @@
     height: 260px;
   }
 }
+
+@media (min-width: 600px) { .app-shell .report-page .report-content { padding-bottom: 88px; } }

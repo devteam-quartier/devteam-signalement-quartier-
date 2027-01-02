@@ -1,3 +1,4 @@
+require("net").setDefaultAutoSelectFamilyAttemptTimeout(5000);
 const { Pool } = require("pg");
 
 const pool = new Pool({
